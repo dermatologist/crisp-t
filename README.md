@@ -137,7 +137,15 @@ CRISP-T includes a **Model Context Protocol (MCP)** server, allowing AI agents (
 
 ## 🤖 Skills (Agentic AI)
 
-CRISP-T also provides **[Skills](/.claude/skills/crisp-cli/SKILL.md)** for use with Claude Desktop, [AntiGravity](https://antigravity.google/), VSCODE and other AI coding platforms.
+CRISP-T provides **[Skills](/.claude/skills/crisp-cli/SKILL.md)** for AI agents to perform qualitative and mixed-data research analysis.
+
+**Install locally** for VS Code, Claude Desktop, Google Antigravity, or other AI platforms:
+
+```bash
+npx skills add dermatologist/crisp-t@crisp-cli
+```
+
+**📖 See [crisp-cli Skill Documentation](/.agents/skills/crisp-cli/SKILL.md) for details.**
 
 ---
 
