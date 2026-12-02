@@ -10,7 +10,7 @@
 [![Documentation](https://badgen.net/badge/icon/documentation?icon=libraries&label)](https://dermatologist.github.io/crisp-t/)
 
 <!-- CRISP reference -->
-> ✨ **TL;DR** CRISP-T is a method and toolkit for mixed-data (text + numeric) [vibe analytics](https://sloanreview.mit.edu/article/vibe-analytics-vibe-codings-new-cousin-unlocks-insights/).
+> ✨ **TL;DR** CRISP-T is a method and a toolkit for mixed-data (text + numeric) [vibe analytics](https://sloanreview.mit.edu/article/vibe-analytics-vibe-codings-new-cousin-unlocks-insights/).
 
  💡 **Quick Start**: `npx skills add dermatologist/crisp-t@crisp-cli`, [Download this or a dataset of your choice](https://www.kaggle.com/datasets/schmoyote/coffee-reviews-dataset?select=simplified_coffee.csv), and try a prompt like 👇 in your vibe analytics platform such as [Claude Desktop](https://claude.ai/) or [Google Antigravity](https://antigravity.google/).
 
