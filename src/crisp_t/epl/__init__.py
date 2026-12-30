@@ -1,3 +1,4 @@
+from .migration import LegacyMigrator, MigrationPreview, MigrationResult
 from .models import (
     Actor,
     ActorKind,
@@ -25,9 +26,14 @@ from .models import (
     TheoryPath,
     TransformationOperation,
 )
-from .refs import ArtifactReference, parse_artifact_reference
+from .refs import (
+    ArtifactReference,
+    parse_artifact_reference,
+    resolve_artifact_reference,
+)
 from .registry import EplRegistry
 from .serialization import EplJsonSerializer
+from .validation import EplValidator, ValidationIssue, ValidationReport
 
 __all__ = [
     "Actor",
@@ -48,15 +54,22 @@ __all__ = [
     "EpistemicState",
     "EplJsonSerializer",
     "EplRegistry",
+    "EplValidator",
     "EvidenceBundle",
     "EvidenceQuality",
     "Inference",
     "JointDisplay",
+    "LegacyMigrator",
     "LinkStatus",
     "LinkType",
+    "MigrationPreview",
+    "MigrationResult",
     "Proposition",
     "ProvenanceRecord",
     "TheoryPath",
     "TransformationOperation",
+    "ValidationIssue",
+    "ValidationReport",
     "parse_artifact_reference",
+    "resolve_artifact_reference",
 ]

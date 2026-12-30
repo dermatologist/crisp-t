@@ -18,6 +18,72 @@ class ArtifactReference(BaseModel):
         return self
 
 
+def resolve_artifact_reference(corpus, reference: ArtifactReference):  # noqa: C901
+    if reference.namespace == "epl":
+        return next(
+            (
+                artifact
+                for artifact in corpus.epl.artifacts
+                if artifact.id == reference.identifier
+            ),
+            None,
+        )
+    if reference.namespace == "external":
+        return reference.locator or f"{reference.kind}:{reference.identifier}"
+    if reference.namespace != "corpus":
+        return None
+
+    if reference.kind == "document":
+        return next(
+            (
+                document
+                for document in corpus.documents
+                if str(document.id) == str(reference.identifier)
+            ),
+            None,
+        )
+    if reference.kind == "dataframe_column":
+        if corpus.df is not None and reference.identifier in corpus.df.columns:
+            return reference.identifier
+        return None
+    if reference.kind == "dataframe_row":
+        if corpus.df is None:
+            return None
+        try:
+            return corpus.df.iloc[int(reference.identifier)].to_dict()
+        except (IndexError, ValueError, TypeError):
+            return None
+    if reference.kind == "metadata":
+        value = corpus.metadata
+        for component in reference.identifier.split("."):
+            if isinstance(value, dict) and component in value:
+                value = value[component]
+            elif isinstance(value, list):
+                try:
+                    value = value[int(component)]
+                except (IndexError, ValueError):
+                    return None
+            else:
+                return None
+        return value
+    if reference.kind == "relationship":
+        relationships = corpus.metadata.get("relationships", [])
+        if isinstance(relationships, list):
+            return (
+                reference.identifier
+                if reference.identifier
+                in {
+                    value
+                    for relationship in relationships
+                    if isinstance(relationship, dict)
+                    for value in (relationship.get("first"), relationship.get("second"))
+                    if isinstance(value, str)
+                }
+                else None
+            )
+    return None
+
+
 def parse_artifact_reference(value: str) -> ArtifactReference:
     parts = value.split(":", 2)
     if len(parts) != 3 or not all(parts):
