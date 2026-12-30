@@ -19,6 +19,21 @@ crisp --source crisp_source --out crisp_input
 
 - Ignore warnings related to pdf files.
 
+## Optional Epistemic Provenance workflow
+
+After analyzing the corpus, record an interpretation and review it explicitly:
+
+```bash
+crisp-epl --inp crisp_input propose-inference --actor researcher-001 --title "COVID pattern" --summary "Potential relationship" --statement "The selected variable predicts relaxation" --save crisp_input
+crisp-epl --inp crisp_input validate
+crisp-epl --inp crisp_input approve INF-001 --actor researcher-001 --action activate --rationale "Text and numeric evidence reviewed" --save crisp_input
+crisp-epl --inp crisp_input export-yaml --out crisp_epl
+```
+
+Importing a YAML projection is opt-in: `crisp-epl --inp crisp_input import-yaml --projection crisp_epl --save crisp_input`.
+
+See [Epistemic Provenance](EPL.md) for JSON authority, YAML conflict rules, confidence semantics, and lineage exports.
+
 ## Perform Exploratory tasks using NLP
 
 - Run the following command to perform a topic modelling and assign topics(keywords) to each narrative.

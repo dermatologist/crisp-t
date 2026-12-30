@@ -34,9 +34,9 @@ def _load_corpus(inp: str):
     try:
         corpus = reader.read_corpus_from_json(str(path))
     except Exception as exc:
-        raise click.ClickException(
+        raise click.ClickException(  # noqa: TRY003
             f"Could not load corpus: {exc}"
-        ) from exc  # noqa: TRY003
+        ) from exc
     if corpus is None:
         raise click.ClickException("No corpus found")  # noqa: TRY003
     return corpus
@@ -50,9 +50,9 @@ def _save(corpus, save: str | None) -> None:
 def _actor(actor: str | None) -> str:
     actor = actor or os.getenv("CRISP_T_ACTOR")
     if not actor:
-        raise click.ClickException(
+        raise click.ClickException(  # noqa: TRY003
             "A human --actor or CRISP_T_ACTOR value is required"
-        )  # noqa: TRY003
+        )
     return actor
 
 
@@ -196,9 +196,9 @@ def show_cmd(ctx, artifact_id: str):
         (item for item in corpus.epl.artifacts if item.id == artifact_id), None
     )
     if artifact is None:
-        raise click.ClickException(
+        raise click.ClickException(  # noqa: TRY003
             f"Unknown EPL artifact: {artifact_id}"
-        )  # noqa: TRY003
+        )
     _echo_payload(artifact.model_dump(mode="json"), ctx.obj["format"])
 
 
@@ -251,9 +251,9 @@ def challenge_inference(ctx, artifact_id, actor, statement, save):
     corpus = _load_corpus(ctx.obj["inp"])
     registry = EplRegistry(corpus)
     if registry.get(artifact_id) is None:
-        raise click.ClickException(
+        raise click.ClickException(  # noqa: TRY003
             f"Unknown EPL artifact: {artifact_id}"
-        )  # noqa: TRY003
+        )
     human = Actor(id=actor_id, kind=ActorKind.HUMAN)
     artifact = registry.create(
         AlternativeExplanation,

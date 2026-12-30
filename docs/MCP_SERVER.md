@@ -60,6 +60,26 @@ Configure your MCP client to run the `crisp-mcp` command via stdio. Consult your
 
 ## Available Tools
 
+### EPL Proposal and Lineage
+
+The MCP server exposes the version 3.1 EPL tools for proposal, challenge, evidence, lineage, confidence, validation, and human decision requests:
+
+- `propose_assumption`
+- `propose_inference`
+- `challenge_inference`
+- `create_evidence_bundle`
+- `generate_joint_display`
+- `trace_lineage`
+- `build_theory_path`
+- `detect_assumption_drift`
+- `assess_confidence`
+- `validate_epl`
+- `request_decision`
+
+MCP tools require an explicit `actor_id` where they mutate EPL state. AI and tool actors may propose but cannot approve or reject. MCP has no `approve` or `reject` tools; protected decisions are performed interactively with `crisp-epl approve` or `crisp-epl reject`.
+
+Mutations remain in memory until `save_corpus` is called. See [Epistemic Provenance](EPL.md) for the complete evidence-to-theory workflow.
+
 ### Corpus Management
 
 #### `load_corpus`

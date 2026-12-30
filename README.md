@@ -21,7 +21,6 @@
 
 CRISP-T helps researchers explore mixed data with AI-assisted coding, search, visualization, and triangulation. Version 3 will focus on making the research process more transparent by connecting assumptions, evidence, interpretations, and conclusions, so researchers can better understand not only what was found, but also why it was found. It will also support closer collaboration between researchers and AI, allowing both to contribute ideas, explanations, and insights while keeping the reasoning process visible and traceable. Ongoing work can be found in the [version-3 branch](https://github.com/dermatologist/crisp-t/tree/version-3). **Want to help?** Check out our [Contributing Guide](CONTRIBUTING.md) or [submit an issue](https://github.com/dermatologist/crisp-t/issues) on GitHub!
 
-
 ## 👩 Human Workflow
 
 👉 **[CLI Cheatsheet](docs/cheatsheet.md)** | **[Demo & Examples](docs/DEMO.md)** | **[Documentation](https://dermatologist.github.io/crisp-t/)** | **[Kaggle](https://www.kaggle.com/code/beapen/crisp-t-demo/notebook)**
@@ -119,7 +118,19 @@ Manages corpus structure and detailed queries.
 - **Semantic Search:** `crispt --inp ./corpus --semantic "query" --num 5`
 - **Metadata:** `crispt --inp ./corpus --meta "project=phase1"`
 
-### 4. `crisp-ui` (Web UI - NEW!)
+### 4. `crisp-epl` (Epistemic Provenance)
+
+Build an inspectable evidence-to-theory record around existing CRISP-T analysis.
+
+- **Inspect:** `crisp-epl --inp ./corpus --format json list`
+- **Validate:** `crisp-epl --inp ./corpus validate`
+- **Propose:** `crisp-epl --inp ./corpus propose-inference --actor researcher-001 --title "Care pattern" --summary "Pattern summary" --statement "Care predicts satisfaction" --save ./corpus`
+- **Human approval:** `crisp-epl --inp ./corpus approve INF-001 --actor researcher-001 --action activate --rationale "Evidence reviewed" --save ./corpus`
+- **Export lineage:** `crisp-epl --inp ./corpus graph-export --format json --out ./epl.json`
+
+See [EPL documentation](docs/EPL.md). Actor IDs are traceability claims, and MCP proposals never perform protected approval.
+
+### 5. `crisp-ui` (Web UI - NEW!)
 
 Browser-based interface powered by GitHub Copilot SDK.
 

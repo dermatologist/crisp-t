@@ -53,4 +53,18 @@ Validate findings by comparing results across different analytical methods. Use 
 - [ ] Metadata preserved for reproducibility
 - [ ] Results validated with domain expertise
 
+### Epistemic Provenance (Version 3.1)
+
+Use the focused `crisp-epl` command for provenance records around existing analysis:
+
+```bash
+crisp-epl --inp ./corpus list --format json
+crisp-epl --inp ./corpus validate
+crisp-epl --inp ./corpus propose-inference --actor researcher-001 --title "Care pattern" --summary "Pattern summary" --statement "Care predicts satisfaction" --save ./corpus
+crisp-epl --inp ./corpus approve INF-001 --actor researcher-001 --action activate --rationale "Evidence reviewed" --save ./corpus
+crisp-epl --inp ./corpus export-yaml --out ./epl-project
+```
+
+The EPL preserves legacy corpus metadata and relationships. AI actors may propose or challenge evidence but cannot perform protected approval. See [EPL documentation](/docs/EPL.md).
+
 This systematic approach ensures comprehensive analysis while maintaining theoretical rigor and methodological transparency.
