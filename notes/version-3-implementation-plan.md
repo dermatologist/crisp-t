@@ -6,7 +6,7 @@ This document is an implementation plan. It does not authorize or describe compl
 
 Version 3.1 converts the Phase 2 EPL blueprint into a repository-specific increment for CRISP-T. It preserves existing corpus analysis while adding typed epistemic artifacts, auditable provenance, confidence assessment, human approval gates, and structured lineage queries.
 
-This plan responds to [version-3-implementation-plan.md](version-3-implementation-plan.md) and [alignment.md](alignment.md). It includes repository findings from the current codebase and classifies each alignment issue as:
+This plan includes repository findings from the current codebase and classifies each alignment issue as:
 
 - **3.1 core**: included in the 3.1 deliverable.
 - **3.1 partial**: an initial control or data foundation is included; complete behavior requires a later version.
