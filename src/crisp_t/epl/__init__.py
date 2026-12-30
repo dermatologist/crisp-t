@@ -40,6 +40,7 @@ from .refs import (
 from .registry import EplRegistry
 from .serialization import EplJsonSerializer
 from .validation import EplValidator, ValidationIssue, ValidationReport
+from .yaml_projection import YamlExportReport, YamlImportReport, YamlProjectSerializer
 
 __all__ = [
     "Actor",
@@ -86,6 +87,9 @@ __all__ = [
     "TransformationOperation",
     "ValidationIssue",
     "ValidationReport",
+    "YamlExportReport",
+    "YamlImportReport",
+    "YamlProjectSerializer",
     "artifact_representation",
     "parse_artifact_reference",
     "resolve_artifact_reference",

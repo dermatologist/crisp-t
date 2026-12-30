@@ -39,6 +39,7 @@ dependencies = [
     "tqdm",
     "pyLDAvis",
     "networkx",
+    "ruamel-yaml>=0.19.1",
 ]
 
 
