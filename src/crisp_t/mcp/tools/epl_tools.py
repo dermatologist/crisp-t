@@ -195,6 +195,21 @@ def _actor(arguments: dict) -> Actor:
 
 
 def handle_epl_tool_call(name: str, arguments: dict, corpus):  # noqa: C901
+    epl_names = {
+        "propose_assumption",
+        "propose_inference",
+        "challenge_inference",
+        "create_evidence_bundle",
+        "generate_joint_display",
+        "trace_lineage",
+        "build_theory_path",
+        "detect_assumption_drift",
+        "assess_confidence",
+        "validate_epl",
+        "request_decision",
+    }
+    if name not in epl_names:
+        return None
     if corpus is None:
         return _response("Error: No corpus loaded")
 
