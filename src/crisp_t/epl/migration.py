@@ -219,9 +219,9 @@ class LegacyMigrator:
                         relationship.get("relation"),
                     )
                 ):
-                    raise ValueError(
+                    raise ValueError(  # noqa: TRY003
                         "Migration validation failed: invalid legacy relationship"
-                    )  # noqa: TRY003
+                    )
 
         original_state = copy.deepcopy(self.corpus.epl)
         preview = self.preview()

@@ -1,3 +1,5 @@
+from .confidence import ConfidenceResult, ConfidenceService
+from .decisions import DecisionService
 from .migration import LegacyMigrator, MigrationPreview, MigrationResult
 from .models import (
     Actor,
@@ -26,6 +28,7 @@ from .models import (
     TheoryPath,
     TransformationOperation,
 )
+from .monitoring import FeedbackMonitor, MonitorWarning
 from .refs import (
     ArtifactReference,
     parse_artifact_reference,
@@ -46,8 +49,11 @@ __all__ = [
     "AuditEvent",
     "BaseArtifact",
     "ConfidenceAssessment",
+    "ConfidenceResult",
+    "ConfidenceService",
     "Construct",
     "Decision",
+    "DecisionService",
     "EpistemicArtifact",
     "EpistemicLink",
     "EpistemicPolicy",
@@ -57,6 +63,7 @@ __all__ = [
     "EplValidator",
     "EvidenceBundle",
     "EvidenceQuality",
+    "FeedbackMonitor",
     "Inference",
     "JointDisplay",
     "LegacyMigrator",
@@ -64,6 +71,7 @@ __all__ = [
     "LinkType",
     "MigrationPreview",
     "MigrationResult",
+    "MonitorWarning",
     "Proposition",
     "ProvenanceRecord",
     "TheoryPath",

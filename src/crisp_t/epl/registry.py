@@ -49,6 +49,11 @@ class EplRegistry:
             artifact.id: artifact for artifact in corpus.epl.artifacts
         }
 
+    def _refresh_index(self) -> None:
+        self._artifact_index = {
+            artifact.id: artifact for artifact in self.corpus.epl.artifacts
+        }
+
     def _next_id(self, prefix: str) -> str:
         number = 1
         while f"{prefix}-{number:03d}" in self._artifact_index:
@@ -112,6 +117,7 @@ class EplRegistry:
         return artifact
 
     def get(self, artifact_id: str) -> BaseArtifact | None:
+        self._refresh_index()
         return self._artifact_index.get(artifact_id)
 
     def list(
@@ -155,6 +161,17 @@ class EplRegistry:
         artifact = self.get(artifact_id)
         if artifact is None:
             raise ValueError(f"Unknown EPL artifact: {artifact_id}")  # noqa: TRY003
+        if artifact.status in {ArtifactStatus.VALIDATED, ArtifactStatus.ACTIVE}:
+            approved = any(
+                isinstance(item, Decision)
+                and item.target == artifact_id
+                and item.decision == "approve"
+                for item in self.corpus.epl.artifacts
+            )
+            if not approved:
+                raise PermissionError(  # noqa: TRY003
+                    "Deprecating a validated or active artifact requires a human Decision"
+                )
         updated = artifact.model_copy(
             update={
                 "status": ArtifactStatus.DEPRECATED,
@@ -185,6 +202,7 @@ class EplRegistry:
         provenance: ProvenanceRecord | None = None,
         status: LinkStatus = LinkStatus.PROPOSED,
     ) -> EpistemicLink:
+        self._refresh_index()
         if source == target:
             raise ValueError("A self-link is not allowed")  # noqa: TRY003
         if source not in self._artifact_index or target not in self._artifact_index:

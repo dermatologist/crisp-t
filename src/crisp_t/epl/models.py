@@ -246,6 +246,11 @@ class EpistemicPolicy(BaseModel):
     confidence_thresholds: dict[str, float] = Field(
         default_factory=lambda: {"low": 0.40, "moderate": 0.70}
     )
+    confidence_change_without_evidence: float = 0.10
+    repeated_approval_cycles: int = 3
+    repeated_rejected_proposal_cycles: int = 2
+    minimum_methods_for_high_confidence: int = 2
+    minimum_alternatives_for_high_confidence: int = 1
 
 
 class EpistemicState(BaseModel):
