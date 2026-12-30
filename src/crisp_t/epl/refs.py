@@ -42,11 +42,11 @@ def resolve_artifact_reference(corpus, reference: ArtifactReference):  # noqa: C
             ),
             None,
         )
-    if reference.kind == "dataframe_column":
+    if reference.kind in {"dataframe_column", "dataframe-column"}:
         if corpus.df is not None and reference.identifier in corpus.df.columns:
             return reference.identifier
         return None
-    if reference.kind == "dataframe_row":
+    if reference.kind in {"dataframe_row", "dataframe-row"}:
         if corpus.df is None:
             return None
         try:

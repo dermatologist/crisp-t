@@ -57,6 +57,15 @@ def test_resolve_corpus_document_dataframe_and_metadata_references():
         )
         == "satisfaction"
     )
+    assert (
+        resolve_artifact_reference(
+            corpus,
+            ArtifactReference(
+                namespace="corpus", kind="dataframe-column", identifier="satisfaction"
+            ),
+        )
+        == "satisfaction"
+    )
     assert resolve_artifact_reference(
         corpus,
         ArtifactReference(namespace="corpus", kind="metadata", identifier="topics"),
