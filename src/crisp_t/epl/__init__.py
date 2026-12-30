@@ -1,5 +1,7 @@
 from .confidence import ConfidenceResult, ConfidenceService
 from .decisions import DecisionService
+from .graph import EplGraph
+from .joint_display import JointDisplayResult, JointDisplayService
 from .migration import LegacyMigrator, MigrationPreview, MigrationResult
 from .models import (
     Actor,
@@ -29,6 +31,7 @@ from .models import (
     TransformationOperation,
 )
 from .monitoring import FeedbackMonitor, MonitorWarning
+from .query import LineageQuery, LineageResult, artifact_representation
 from .refs import (
     ArtifactReference,
     parse_artifact_reference,
@@ -58,6 +61,7 @@ __all__ = [
     "EpistemicLink",
     "EpistemicPolicy",
     "EpistemicState",
+    "EplGraph",
     "EplJsonSerializer",
     "EplRegistry",
     "EplValidator",
@@ -66,7 +70,11 @@ __all__ = [
     "FeedbackMonitor",
     "Inference",
     "JointDisplay",
+    "JointDisplayResult",
+    "JointDisplayService",
     "LegacyMigrator",
+    "LineageQuery",
+    "LineageResult",
     "LinkStatus",
     "LinkType",
     "MigrationPreview",
@@ -78,6 +86,7 @@ __all__ = [
     "TransformationOperation",
     "ValidationIssue",
     "ValidationReport",
+    "artifact_representation",
     "parse_artifact_reference",
     "resolve_artifact_reference",
 ]

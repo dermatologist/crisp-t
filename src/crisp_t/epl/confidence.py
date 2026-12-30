@@ -261,9 +261,9 @@ class ConfidenceService:
     ) -> ConfidenceAssessment:
         artifact = self._artifact(artifact_id)
         if actor.kind != "human":
-            raise PermissionError(
+            raise PermissionError(  # noqa: TRY003
                 "Only a human actor may manually set confidence"
-            )  # noqa: TRY003
+            )
         before = artifact.confidence.score if artifact.confidence else None
         assessment = ConfidenceAssessment(
             label=label,

@@ -54,9 +54,9 @@ class DecisionService:
         target_version: int | None,
     ) -> Decision:
         if actor.kind != ActorKind.HUMAN:
-            raise PermissionError(
+            raise PermissionError(  # noqa: TRY003
                 "Only a human actor may approve or reject protected transitions"
-            )  # noqa: TRY003
+            )
         number = 1
         while any(item.id == f"DEC-{number:03d}" for item in self.corpus.epl.artifacts):
             number += 1
@@ -89,9 +89,9 @@ class DecisionService:
     ) -> BaseArtifact:
         target = self._artifact(artifact_id)
         if actor.kind != ActorKind.HUMAN:
-            raise PermissionError(
+            raise PermissionError(  # noqa: TRY003
                 "AI and tool actors cannot approve protected transitions"
-            )  # noqa: TRY003
+            )
 
         if target_version is not None and target_version != target.version:
             self._decision(
@@ -152,9 +152,9 @@ class DecisionService:
     ) -> BaseArtifact:
         target = self._artifact(artifact_id)
         if actor.kind != ActorKind.HUMAN:
-            raise PermissionError(
+            raise PermissionError(  # noqa: TRY003
                 "AI and tool actors cannot reject protected transitions"
-            )  # noqa: TRY003
+            )
         if target_version is not None and target_version != target.version:
             raise ValueError("Decision target version is stale")  # noqa: TRY003
         self._decision(
