@@ -159,9 +159,9 @@ class YamlProjectSerializer:
             return None, [f"Invalid artifact in {path}: {exc}"]
         return artifact, []
 
-    def import_projection(
+    def import_projection(  # noqa: C901
         self, project_dir, allow_replace: bool = False
-    ) -> YamlImportReport:  # noqa: C901
+    ) -> YamlImportReport:
         project_dir = Path(project_dir)
         epl_dir = project_dir / "epl"
         if not epl_dir.exists():
