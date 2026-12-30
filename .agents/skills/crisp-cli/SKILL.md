@@ -1,13 +1,15 @@
 ---
 name: crisp-cli
-description: qualitative and mixed-data research analysis using crisp-t command-line tools. use when analyzing interviews, focus groups, field notes, observations, documents, open-ended surveys, or linked numeric data; selecting or applying grounded theory, thematic analysis, reflexive thematic analysis, qualitative content analysis, framework analysis, or mixed methods; and producing traceable computationally assisted qualitative findings.
+description: epistemic and mixed-data sense-making using crisp-t CLI tools. use for qualitative or mixed-methods analysis, evidence and alternative tracking, joint displays, lineage, confidence assessment, human decisions, theory paths, grounded theory, thematic analysis, reflexive thematic analysis, qualitative content analysis, and framework analysis.
 ---
 
-# CRISP-T Qualitative and Mixed-Data Analysis
+# CRISP-T Epistemic Mixed-Data Sense-Making
 
 ## Purpose
 
-Use CRISP-T to support methodologically explicit qualitative and mixed-data research. Treat computation as an aid to interpretation, not a substitute for qualitative reasoning.
+Use CRISP-T to build inspectable epistemic reasoning across assumptions, methods, evidence, interpretations, alternatives, human decisions, and theory. Treat computation as an aid to interpretation, not a substitute for qualitative reasoning.
+
+Read [EPL sense-making reference](epistemic-sensemaking.md) before substantive analysis. It defines the primary sense-making loop, integration statuses, joint displays, confidence rules, and lineage checks.
 
 ## Start by selecting the methodology
 
@@ -42,7 +44,19 @@ Use this decision guide when recommending a method:
 
 Declare the selected methodology and intended analytic product in the report. If a complete methodology cannot be followed, describe the work accurately as an exploratory analysis or as using selected techniques.
 
-## Qualitative sensemaking rules
+## Epistemic sense-making rules
+
+- Start with an integration question and method, not an analysis command.
+- Separate assumptions, source accounts, computational outputs, numeric findings, and integrated inferences.
+- Convert selected evidence into `EvidenceBundle` objects with stable source references and provenance.
+- Record the integration status: convergence, complementarity, expansion, explanation, development, sampling, contradiction, or unresolved.
+- Create a `Proposition` or `Inference` only after the evidence stream and scope are bounded.
+- Challenge every inference with a credible alternative and contradiction evidence.
+- Use a `JointDisplay` to compare qualitative and numeric streams; do not report side-by-side summaries as if they were integrated.
+- Preserve confidence history and unknown evidence quality. Confidence is diagnostic evidence support, not probability or truth.
+- Use `crisp-epl validate`, structured lineage queries, and graph exports to answer why evidence supports an inference.
+- Do not activate or validate a protected inference by command or convenience. Ask for human review and record a `Decision`.
+- A high-confidence claim must retain an alternative or approved rationale for why no credible alternative is present.
 
 - Read a purposeful, varied sample before broad automation.
 - Define the unit of storage, coding, comparison, case, linkage, and inference.
@@ -65,11 +79,12 @@ Topic assignment is required when downstream CRISP-T document-level topic analys
 
 ## Core commands
 
-Three CLI commands are available:
+Four main CLI entry points are available:
 
 - **`crisp`**: Main analysis engine for text/NLP, ML, and visualization workflows.
 - **`crispt`**: Corpus management, document manipulation, semantic search, and relationships.
 - **`crispviz`**: Charts, word clouds, graphs, and LDA visualizations.
+- **`crisp-epl`**: Evidence, inference, decision, confidence, lineage, YAML, and graph workflows.
 
 If a command is not found, prefix it with `uv run`. If that fails, use the project environment with `uv run` or `.venv/bin/crisp`. If CRISP-T is not installed, run:
 
@@ -83,6 +98,7 @@ Before analysis, inspect the active command options:
 uv run crisp --help
 uv run crispt --help
 uv run crispviz --help
+uv run crisp-epl --help
 ```
 
 Pay attention to all CLI tips and warnings.
@@ -95,75 +111,75 @@ Pay attention to all CLI tips and warnings.
 - Use `workspace/reports/` only for human-readable reports.
 - Use `workspace/visualizations/` only for generated images or HTML.
 - Keep qualitative artifacts under `workspace/qualitative/`, including codes, excerpts, memos, comparisons, categories, sampling decisions, and audit records.
+- Preserve the EPL state in `workspace/corpus/corpus.json`; use `crisp-epl export-yaml --out workspace/epl/` only for an editable projection and import it explicitly.
 - Intermediate corpora may use descriptive directories under `workspace/`, such as `workspace/corpus_topics/` or `workspace/corpus_assigned/`.
 - Do not create top-level `analysis_output`, `results`, or `visualizations` directories unless the user asks.
 - If source CSVs are in `./downloads`, import from there but write generated artifacts to `workspace/`.
 - Inspect existing filenames before overwriting.
 
-## Staged workflow
+## Staged epistemic workflow
 
-### 1. Establish design
+### 1. Establish the integration question and method
 
-- Select and declare the methodology.
-- Confirm research question, intended output, data types, cases, analytic units, and integration purpose.
-- For mixed methods, state whether the design is QUAL->quan, QUAN->qual, concurrent, embedded, or multiphase and whether integration seeks convergence, explanation, expansion, development, sampling, or contradiction.
+- Select and declare the methodology and the intended theoretical or practical product.
+- Confirm the research question, cases, analytic units, data types, missingness, and purpose of mixing.
+- Name the integration status sought: convergence, complementarity, expansion, explanation, development, sampling, contradiction, or unresolved.
+- Record assumptions and method choices before using computational tools.
 
-### 2. Import once
-
-- Use `--source` for a new source.
-- Use `--unstructured <column>` for every free-text CSV column.
-- Save the preserved corpus to `workspace/corpus/`.
-- If the source folder contains multiple CSV files, warn that only one CSV is supported.
-
-### 3. Verify the corpus
+### 2. Import and verify the corpus
 
 ```bash
+uv run crisp --source downloads --unstructured review --out workspace/corpus
 uv run crispt --inp workspace/corpus --print
 uv run crispt --inp workspace/corpus --df-cols --print
 ```
 
-Confirm document and row counts, text fields, metadata, identifiers, timestamps, outcome names, missingness, and the relationship between documents and DataFrame rows.
+Confirm source lineage, document/row identity, timestamps, text fields, numeric fields, missingness, and the exact text-to-row linkage unit.
 
-### 4. Conduct qualitative interpretation
+### 3. Build bounded evidence bundles
 
-- Read a varied sample before modeling.
-- Create source-linked codes and analytic memos appropriate to the selected methodology.
-- Compare evidence across cases, sources, groups, and time.
-- Search for negative cases and alternative explanations.
-- Save method decisions and developing findings under `workspace/qualitative/`.
+- Read a purposeful varied sample.
+- Create source-linked qualitative memos and, where useful, migrate only explicitly selected results with `crisp-epl import-legacy` preview.
+- Use `create_evidence_bundle`-equivalent evidence records or `crisp-epl` Python APIs for qualitative excerpts, numeric variables/rows, metadata, and method results.
+- Record inclusion/exclusion rationale, extraction method, quality, directness, and source references.
+- Never copy a topic, cluster, coefficient, or sentiment score into an evidence bundle without provenance and source context.
 
-### 5. Run text analysis selectively
+### 4. Run method-appropriate analysis selectively
 
-- Use topic modeling, keyword extraction, sentiment analysis, NLP, semantic search, graphs, or visualizations for a stated analytic purpose.
-- Use `--nlp` only when the corpus is manageable and a broad first pass is appropriate.
-- For topic data, run `--topics`, then run `--clear --assign` as a separate explicit step when document-level topic assignment is needed.
-- Use `--clear` before `--assign` whenever corpora, data, or filters change.
-- Validate every meaningful computational pattern against source excerpts.
+- Use text and numeric commands for a stated evidentiary purpose, not to generate broad lists of “findings.”
+- Validate computational outputs against source excerpts and negative/deviant cases.
+- Use `crispt --add-rel` or typed EPL links for validated connections; inspect the existing relationship separately from EPL lineage.
+- Explicitly link the text and numeric units and aggregation logic before interpretation.
 
-### 6. Run numeric analysis
+### 5. Create and challenge propositions or inferences
 
-- Inspect columns before modeling.
-- Always specify `--outcome` for supervised ML tasks.
-- Use `--include` and `--ignore` to keep features intentional.
-- Explore numeric data with summary statistics, classification, clustering, regression, association, visualizations, or TDA as appropriate.
-- Do not treat statistical association as qualitative meaning or causation.
+- Propose a bounded proposition or inference only after evidence bundles exist.
+- Add assumptions and methods that produced the evidence.
+- Add an alternative explanation and contradiction links.
+- If evidence is insufficient or unresolved, preserve that status instead of raising confidence.
+- Use `crisp-epl validate` and `LineageQuery` before drafting a synthesis.
 
-### 7. Link and integrate text and numeric data
+### 6. Materialize a joint display
 
-- Confirm the text-to-row relationship before linkage.
-- Use `crispt --add-rel` for theory-driven or validated manual connections.
-- Use `--linkage` plus `--aggregation` when linking text metadata to numeric outcomes.
-- Supported linkage methods include `id`, `embedding`, `temporal`, and `keyword`.
-- Supported aggregation strategies include `majority`, `mean`, `first`, and `mode`.
-- State why data are linked, what the linkage unit is, and how aggregation changes interpretation.
-- Perform cross-modal analysis when justified, including text features predicting numeric outcomes or numeric features contextualizing text outcomes.
+- Declare the research question, evidence streams, selectors, comparison dimensions, output fields, responsible party, and provenance.
+- Use only document IDs, document metadata fields, corpus metadata paths, DataFrame rows/columns, EPL artifacts, or saved query results.
+- Use missing evidence as visible unresolved status, not silent omission.
+- Label the result as convergence, complementarity, expansion, explanation, development, sampling, contradiction, or unresolved.
 
-### 8. Visualize and report
+### 7. Assess confidence and request human review
 
-- Generate visualizations with `crispviz --out workspace/visualizations/`.
-- Write the evolving and final report under `workspace/reports/`.
-- Document corpus path, methodology, analytic units, commands, parameters, filters, linkage, computational provenance, qualitative findings, numeric findings, integrated inferences, contradictions, and limitations.
-- Treat visualizations as analytic aids, not findings by themselves.
+- Run the heuristic as a diagnostic and inspect its components.
+- Preserve unknown quality rather than converting it to low quality.
+- Request a human decision for activation or validation; MCP and AI actors cannot approve protected transitions.
+- Record rationale, target version, previous status, and the evidence snapshot in the decision and audit trail.
+
+### 8. Trace theory and report
+
+- Trace why, evidence, assumptions, contradictions, alternatives, impact, and history.
+- Export GraphML/GEXF/JSON where a graph view is useful.
+- Build a theory path only after the inference, alternatives, evidence, confidence, and human decision are traceable.
+- Generate visualizations and reports under the existing workspace conventions.
+- Separate source accounts, computational outputs, evidence, integrated interpretations, alternatives, decisions, confidence, and limitations in the final report.
 
 ## High-signal operating rules
 
