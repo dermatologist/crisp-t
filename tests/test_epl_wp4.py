@@ -227,6 +227,54 @@ def test_safe_joint_display_materializes_allowed_selectors_only():
     assert result.values["dataframe_column"] == [1, 2, 3]
 
 
+def test_joint_display_preserves_duplicate_dataframe_column_streams():
+    corpus = make_corpus()
+    corpus.df["size"] = [1, 2, 3]
+    registry = EplRegistry(corpus)
+    display = registry.create(
+        JointDisplay,
+        "Duplicate numeric streams",
+        "Compare independent numeric columns",
+        responsible_party="researcher-001",
+        provenance=provenance(),
+        question="How do columns compare?",
+        evidence_streams=[
+            {
+                "stream_id": "party_size",
+                "label": "Party Size",
+                "type": "dataframe_column",
+                "selector": "size",
+                "unit": "people",
+            },
+            {
+                "stream_id": "satisfaction",
+                "label": "Satisfaction",
+                "type": "dataframe_column",
+                "selector": "satisfaction",
+                "unit": "score",
+            },
+        ],
+    )
+
+    result = JointDisplayService(corpus).materialize(display.id)
+
+    assert [stream.stream_id for stream in result.streams] == [
+        "party_size",
+        "satisfaction",
+    ]
+    assert result.values["party_size"] == corpus.df["size"].tolist()
+    assert result.values["satisfaction"] == corpus.df["satisfaction"].tolist()
+    assert all(stream.records for stream in result.streams)
+    assert all(len(stream.records) == len(corpus.df) for stream in result.streams)
+    assert all(
+        stream.records[0]["record_id"] == str(corpus.df.index[0])
+        for stream in result.streams
+    )
+    assert result.status == "complete"
+    assert result.human_summary["title"] == "Duplicate numeric streams"
+    assert result.human_summary["integration_status"] == "unresolved"
+
+
 def test_joint_display_rejects_arbitrary_expressions_and_reports_missing_evidence():
     corpus = make_corpus()
     registry = EplRegistry(corpus)

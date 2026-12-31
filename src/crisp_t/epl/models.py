@@ -157,14 +157,75 @@ class AlternativeExplanation(BaseArtifact):
     testing_strategy: str | None = None
 
 
+class JointDisplayEvidenceStream(BaseModel):
+    type: str
+    selector: str
+    stream_id: str | None = None
+    label: str | None = None
+    role: Literal["qualitative", "numeric", "context", "artifact"] | None = None
+    unit: str | None = None
+    datatype: str | None = None
+    join_key: str | None = None
+    aggregation: str | None = None
+    description: str | None = None
+
+    @model_validator(mode="after")
+    def build_stream_id(self):
+        if not self.stream_id:
+            digest = f"{self.type}:{self.selector}"
+            self.stream_id = digest.replace(" ", "_")
+        if not self.label:
+            self.label = self.selector.replace("_", " ").title()
+        return self
+
+
+class JointDisplayStreamResult(BaseModel):
+    stream_id: str
+    label: str
+    type: str
+    selector: str
+    status: Literal["resolved", "unresolved", "partial", "unsupported", "stale"]
+    value: object | None = None
+    records: list[dict] = Field(default_factory=list)
+    summary: dict = Field(default_factory=dict)
+    warnings: list[str] = Field(default_factory=list)
+    unresolved_reason: str | None = None
+
+
+class JointDisplayMaterialization(BaseModel):
+    display_id: str
+    status: Literal["complete", "partial", "unresolved", "stale"]
+    materialized_at: datetime = Field(default_factory=utc_now)
+    stream_count: int
+    resolved_count: int
+    unresolved_count: int
+    streams: list[JointDisplayStreamResult] = Field(default_factory=list)
+    human_summary: dict = Field(default_factory=dict)
+    integration_status: str = "unresolved"
+    unresolved: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+
+
 class JointDisplay(BaseArtifact):
     type: Literal["joint_display"] = "joint_display"
     question: str
-    evidence_streams: list[dict] = Field(default_factory=list)
+    evidence_streams: list[JointDisplayEvidenceStream] = Field(default_factory=list)
     comparison_dimensions: list[str] = Field(default_factory=list)
     desired_output_fields: list[str] = Field(default_factory=list)
     meta_inference: str | None = None
-    materialization_result: dict | None = None
+    integration_status: Literal[
+        "convergence",
+        "complementarity",
+        "expansion",
+        "explanation",
+        "development",
+        "sampling",
+        "contradiction",
+        "unresolved",
+    ] = "unresolved"
+    unit_of_analysis: str | None = None
+    linkage: dict = Field(default_factory=dict)
+    materialization_result: JointDisplayMaterialization | dict | None = None
 
 
 class TheoryPath(BaseArtifact):

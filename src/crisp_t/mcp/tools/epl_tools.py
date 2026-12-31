@@ -85,11 +85,57 @@ def get_epl_tools() -> list[Tool]:
                 "type": "object",
                 "properties": {
                     "question": {"type": "string"},
-                    "evidence_streams": {"type": "array", "items": {"type": "object"}},
+                    "evidence_streams": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "type": {"type": "string"},
+                                "selector": {"type": "string"},
+                                "stream_id": {"type": "string"},
+                                "label": {"type": "string"},
+                                "role": {
+                                    "type": "string",
+                                    "enum": [
+                                        "qualitative",
+                                        "numeric",
+                                        "context",
+                                        "artifact",
+                                    ],
+                                },
+                                "unit": {"type": "string"},
+                                "datatype": {"type": "string"},
+                                "join_key": {"type": "string"},
+                                "aggregation": {"type": "string"},
+                                "description": {"type": "string"},
+                            },
+                            "required": ["type", "selector"],
+                        },
+                    },
                     "comparison_dimensions": {
                         "type": "array",
                         "items": {"type": "string"},
                     },
+                    "integration_status": {
+                        "type": "string",
+                        "enum": [
+                            "convergence",
+                            "complementarity",
+                            "expansion",
+                            "explanation",
+                            "development",
+                            "sampling",
+                            "contradiction",
+                            "unresolved",
+                        ],
+                    },
+                    "unit_of_analysis": {"type": "string"},
+                    "linkage": {"type": "object"},
+                    "desired_output_fields": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                    },
+                    "meta_inference": {"type": "string"},
                     "actor_id": actor_property,
                 },
                 "required": ["question", "actor_id"],
@@ -385,6 +431,11 @@ def handle_epl_tool_call(name: str, arguments: dict, corpus):  # noqa: C901
                 question=arguments["question"],
                 evidence_streams=arguments.get("evidence_streams", []),
                 comparison_dimensions=arguments.get("comparison_dimensions", []),
+                desired_output_fields=arguments.get("desired_output_fields", []),
+                meta_inference=arguments.get("meta_inference"),
+                integration_status=arguments.get("integration_status", "unresolved"),
+                unit_of_analysis=arguments.get("unit_of_analysis"),
+                linkage=arguments.get("linkage", {}),
             )
             return _response(
                 {"status": "proposed", "artifact": artifact.model_dump(mode="json")}
