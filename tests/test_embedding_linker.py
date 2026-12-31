@@ -258,3 +258,54 @@ def test_embedding_linker_without_chromadb():
     
     with pytest.raises(ImportError, match="ChromaDB is required"):
         linker._get_text_embeddings()
+
+
+@pytest.mark.skipif(not CHROMADB_AVAILABLE, reason="chromadb not installed")
+def test_embeddings_mapped_by_id_when_store_order_shuffled(monkeypatch):
+    from src.crisp_t import semantic as semantic_mod
+
+    n = 12
+    docs = [Document(id=f"d{i}", name="", text=f"text {i}", metadata={}) for i in range(n)]
+    df = pd.DataFrame({"a": np.arange(n, dtype=float)}, index=[100 + i for i in range(n)])
+    corpus = Corpus(id="c", name="c", description="", documents=docs, df=df)
+
+    emb = np.eye(n)
+    order = list(reversed(range(n)))
+
+    class FakeCollection:
+        def get(self, include=None):
+            return {"ids": [f"d{i}" for i in order], "embeddings": emb[order]}
+
+    class FakeSemantic:
+        def __init__(self, *a, **k):
+            self._collection = FakeCollection()
+
+    monkeypatch.setattr(semantic_mod, "Semantic", FakeSemantic)
+    linker = EmbeddingLinker(corpus, use_simple_embeddings=True)
+    got = linker._get_text_embeddings()
+    assert np.array_equal(got, emb)
+    assert linker._text_ids == [f"d{i}" for i in range(n)]
+
+
+@pytest.mark.skipif(not CHROMADB_AVAILABLE, reason="chromadb not installed")
+def test_embeddings_missing_or_duplicate_ids_raise(monkeypatch):
+    from src.crisp_t import semantic as semantic_mod
+
+    docs = [Document(id=i, name="", text="x", metadata={}) for i in ("a", "b")]
+    corpus = Corpus(id="c", name="c", description="", documents=docs, df=None)
+
+    class FakeSemantic:
+        def __init__(self, *a, **k):
+            class C:
+                def get(self, include=None):
+                    return {"ids": ["a"], "embeddings": np.ones((1, 2))}
+
+            self._collection = C()
+
+    monkeypatch.setattr(semantic_mod, "Semantic", FakeSemantic)
+    with pytest.raises(ValueError, match="No embedding found"):
+        EmbeddingLinker(corpus)._get_text_embeddings()
+
+    corpus.documents[1].id = "a"
+    with pytest.raises(ValueError, match="Duplicate document IDs"):
+        EmbeddingLinker(corpus)._get_text_embeddings()

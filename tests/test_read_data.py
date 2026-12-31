@@ -272,3 +272,55 @@ def test_read_source_with_text_files_invalid_encoding():
         # Verify corpus was created
         assert corpus is not None, "Corpus should not be None"
         assert len(corpus.documents) >= 1, "Should create document from text file"
+
+
+def test_csv_import_preserves_row_order_over_ten_rows(tmp_path):
+    import pandas as pd
+
+    from src.crisp_t.read_data import ReadData
+
+    n = 40
+    csv = tmp_path / "rows.csv"
+    pd.DataFrame({"text": [f"t{i}" for i in range(n)], "v": range(n)}).to_csv(
+        csv, index=False
+    )
+    rd = ReadData()
+    corpus = rd.read_csv_to_corpus(str(csv), comma_separated_text_columns="text")
+    assert [d.id for d in corpus.documents] == [str(i) for i in range(n)]
+    assert [d.text for d in corpus.documents] == [f"t{i}" for i in range(n)]
+
+
+def test_csv_import_duplicate_ids_rejected(tmp_path):
+    import pytest
+
+    from src.crisp_t.read_data import ReadData
+
+    csv = tmp_path / "dup.csv"
+    csv.write_text("pid,text\n1,a\n1,b\n")
+    with pytest.raises(ValueError, match="duplicate"):
+        ReadData().read_csv_to_corpus(
+            str(csv), comma_separated_text_columns="text", id_column="pid"
+        )
+
+
+def test_non_default_index_round_trip(tmp_path):
+    import pandas as pd
+    import pytest
+
+    from src.crisp_t.model import Corpus
+    from src.crisp_t.read_data import ReadData
+
+    rd = ReadData()
+    df = pd.DataFrame({"v": [1, 2, 3]}, index=[10, 20, 30])
+    corpus = Corpus(id="c", name="c", description="", documents=[], df=df)
+    rd.write_corpus_to_json(str(tmp_path), corpus=corpus)
+    loaded = ReadData().read_corpus_from_json(str(tmp_path))
+    assert list(loaded.df.index) == [10, 20, 30]
+    assert list(loaded.df.columns) == ["v"]
+
+    bad = pd.DataFrame({"v": [1, 2]}, index=[5, 5])
+    with pytest.raises(ValueError, match="duplicate"):
+        rd.write_corpus_to_json(
+            str(tmp_path / "bad"),
+            corpus=Corpus(id="c", name="c", description="", documents=[], df=bad),
+        )

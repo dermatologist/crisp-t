@@ -42,6 +42,11 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# Column used in corpus_df.csv to persist non-default DataFrame row identifiers.
+# Document.id is str(DataFrame index label of the source row); the same label
+# is stored in Document.metadata["row"].
+ROW_INDEX_COLUMN = "__crisp_row_index__"
+
 
 def extract_timestamp_from_text(text: str) -> str | None:
     """
@@ -295,7 +300,24 @@ class ReadData:
             and isinstance(corp.df, pd.DataFrame)
             and not corp.df.empty
         ):
-            corp.df.to_csv(df_name, index=False)
+            df = corp.df
+            has_default_index = isinstance(df.index, pd.RangeIndex) and (
+                df.index.start == 0 and df.index.step == 1
+            )
+            if not has_default_index:
+                if df.index.has_duplicates:
+                    raise ValueError(
+                        "DataFrame index contains duplicate row identifiers; "
+                        "make the index unique before saving the corpus."
+                    )
+                if df.index.isna().any():
+                    raise ValueError(
+                        "DataFrame index contains missing row identifiers; "
+                        "fill them before saving the corpus."
+                    )
+                df.to_csv(df_name, index=True, index_label=ROW_INDEX_COLUMN)
+            else:
+                df.to_csv(df_name, index=False)
         logger.info("Corpus written to %s", file_name)
 
     # @lru_cache(maxsize=3)
@@ -317,7 +339,21 @@ class ReadData:
             self._corpus = Corpus.model_validate(data)
             logger.info(f"Corpus read from {file_name}")
         if df_name.exists():
-            self._corpus.df = pd.read_csv(df_name)
+            df = pd.read_csv(df_name)
+            if ROW_INDEX_COLUMN in df.columns:
+                if df[ROW_INDEX_COLUMN].isna().any():
+                    raise ValueError(
+                        f"{df_name} has missing values in '{ROW_INDEX_COLUMN}'; "
+                        "row identifiers must be present for every row."
+                    )
+                if df[ROW_INDEX_COLUMN].duplicated().any():
+                    raise ValueError(
+                        f"{df_name} has duplicate values in '{ROW_INDEX_COLUMN}'; "
+                        "row identifiers must be unique."
+                    )
+                df = df.set_index(ROW_INDEX_COLUMN)
+                df.index.name = None
+            self._corpus.df = df
         else:
             self._corpus.df = None
         # Remove ignore words from self._corpus.documents text
@@ -343,19 +379,19 @@ class ReadData:
                     document.text = pattern.sub("", document.text)
                 return document
 
-            processed_docs = []
+            processed_docs = [None] * len(documents)
             n_cores = multiprocessing.cpu_count()
             with ThreadPoolExecutor() as executor:
                 futures = {
-                    executor.submit(process_doc, document): document
-                    for document in documents
+                    executor.submit(process_doc, document): n
+                    for n, document in enumerate(documents)
                 }
                 with tqdm(
                     total=len(futures),
                     desc=f"Processing documents (parallel, {n_cores} cores)",
                 ) as pbar:
                     for future in as_completed(futures):
-                        processed_docs.append(future.result())
+                        processed_docs[futures[future]] = future.result()
                         pbar.update(1)
         self._corpus.documents = processed_docs
         return self._corpus
@@ -398,6 +434,17 @@ class ReadData:
             df = pd.read_csv(file_name, encoding="utf-8", on_bad_lines="skip")
         original_df = df.copy()
 
+        if id_column and id_column in df.columns:
+            if df[id_column].isna().any():
+                raise ValueError(
+                    f"ID column '{id_column}' has missing values; every row needs an ID."
+                )
+            if df[id_column].duplicated().any():
+                dupes = df[id_column][df[id_column].duplicated()].unique()[:10]
+                raise ValueError(
+                    f"ID column '{id_column}' has duplicate values: {list(dupes)}. "
+                    "Row IDs must be unique."
+                )
         # Parse all date-like columns as datetime with errors='coerce'
         for col in df.columns:
             # Skip if it's a text column or already processed
@@ -537,20 +584,22 @@ class ReadData:
             ]
         else:
 
-            results = []
+            results = [None] * len(rows)
             # import multiprocessing
 
             n_cores = multiprocessing.cpu_count()
             with ThreadPoolExecutor() as executor:
                 futures = {
-                    executor.submit(create_document, args): args for args in rows
+                    executor.submit(create_document, args): n
+                    for n, args in enumerate(rows)
                 }
                 with tqdm(
                     total=len(futures),
                     desc=f"Reading CSV rows (parallel, {n_cores} cores)",
                 ) as pbar:
                     for future in as_completed(futures):
-                        results.append(future.result())
+                        # Store by input position to keep deterministic row order
+                        results[futures[future]] = future.result()
                         pbar.update(1)
 
         if len(results) < 10:
