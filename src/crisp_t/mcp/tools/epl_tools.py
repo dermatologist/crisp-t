@@ -158,9 +158,9 @@ def get_epl_tools() -> list[Tool]:
                 "type": "object",
                 "properties": {
                     "apply": {"type": "boolean", "default": False},
-                    "include_documents": {"type": "boolean", "default": True},
-                    "include_metadata": {"type": "boolean", "default": True},
-                    "include_relationships": {"type": "boolean", "default": True},
+                    "include_documents": {"type": "boolean", "default": False},
+                    "include_metadata": {"type": "boolean", "default": False},
+                    "include_relationships": {"type": "boolean", "default": False},
                     "dataframe_scope": {
                         "type": "string",
                         "enum": ["none", "columns", "rows"],
@@ -333,9 +333,9 @@ def handle_epl_tool_call(name: str, arguments: dict, corpus):  # noqa: C901
 
             migrator = LegacyMigrator(
                 corpus,
-                include_documents=arguments.get("include_documents", True),
-                include_metadata=arguments.get("include_metadata", True),
-                include_relationships=arguments.get("include_relationships", True),
+                include_documents=arguments.get("include_documents", False),
+                include_metadata=arguments.get("include_metadata", False),
+                include_relationships=arguments.get("include_relationships", False),
                 dataframe_scope=arguments.get("dataframe_scope", "none"),
                 dataframe_columns=arguments.get("dataframe_columns"),
                 dataframe_rows=arguments.get("dataframe_rows"),

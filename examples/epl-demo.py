@@ -160,7 +160,12 @@ def migration_demo(corpus: Corpus) -> None:
         "DataFrame rows and columns remain unmigrated unless an explicit DataFrame scope is selected."
     )
 
-    migrator = LegacyMigrator(corpus)
+    migrator = LegacyMigrator(
+        corpus,
+        include_documents=True,
+        include_metadata=True,
+        include_relationships=True,
+    )
     preview = migrator.preview()
     print_json("Migration preview", preview.model_dump(mode="json"))
 

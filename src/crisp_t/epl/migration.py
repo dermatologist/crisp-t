@@ -69,9 +69,9 @@ class LegacyMigrator:
         self,
         corpus,
         *,
-        include_documents: bool = True,
-        include_metadata: bool = True,
-        include_relationships: bool = True,
+        include_documents: bool = False,
+        include_metadata: bool = False,
+        include_relationships: bool = False,
         dataframe_scope: Literal["none", "columns", "rows"] = "none",
         dataframe_columns: list[str] | None = None,
         dataframe_rows: list[int] | None = None,
@@ -426,7 +426,7 @@ class LegacyMigrator:
 
     def apply(self, validate: bool = True) -> MigrationResult:
         relationships = self.corpus.metadata.get("relationships", [])
-        if isinstance(relationships, list):
+        if self.include_relationships and isinstance(relationships, list):
             for relationship in relationships:
                 if not isinstance(relationship, dict) or not all(
                     isinstance(value, str) and value

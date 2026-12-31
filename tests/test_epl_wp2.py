@@ -202,7 +202,12 @@ def test_migration_preview_is_deterministic_and_apply_preserves_legacy_state():
     corpus.metadata["topics"] = ["care", "support"]
     legacy_snapshot = copy.deepcopy(corpus.metadata)
 
-    migrator = LegacyMigrator(corpus)
+    migrator = LegacyMigrator(
+        corpus,
+        include_documents=True,
+        include_metadata=True,
+        include_relationships=True,
+    )
     preview_one = migrator.preview()
     preview_two = migrator.preview()
 
@@ -216,11 +221,15 @@ def test_migration_preview_is_deterministic_and_apply_preserves_legacy_state():
     assert len(corpus.epl.artifacts) == preview_one.artifact_count
 
 
-def test_migration_preview_excludes_dataframe_by_default():
+def test_migration_preview_migrates_nothing_by_default():
     corpus = make_corpus()
     preview = LegacyMigrator(corpus).preview()
 
+    assert preview.scope["include_documents"] is False
+    assert preview.scope["include_metadata"] is False
+    assert preview.scope["include_relationships"] is False
     assert preview.scope["dataframe_scope"] == "none"
+    assert preview.artifact_count == 0
     assert preview.source_counts["dataframe_rows_available"] == 2
     assert preview.source_counts["dataframe_columns"] == 0
     assert preview.source_counts["dataframe_rows"] == 0
@@ -271,9 +280,20 @@ def test_migration_can_disable_document_metadata_and_relationship_adapters():
     assert preview.artifact_count == 0
 
 
+def test_migration_excluded_relationships_are_not_validated():
+    corpus = make_corpus()
+    corpus.metadata["relationships"] = [
+        {"first": None, "second": None, "relation": None}
+    ]
+
+    result = LegacyMigrator(corpus, include_relationships=False).apply()
+
+    assert result.artifact_count == 0
+
+
 def test_migration_apply_rolls_back_on_validation_failure():
     corpus = make_corpus()
-    migrator = LegacyMigrator(corpus)
+    migrator = LegacyMigrator(corpus, include_documents=True)
 
     original_state = copy.deepcopy(corpus.epl.model_dump(mode="json"))
     broken = copy.deepcopy(corpus)
@@ -284,7 +304,11 @@ def test_migration_apply_rolls_back_on_validation_failure():
     broken.metadata["relationships"] = [
         {"first": None, "second": None, "relation": None}
     ]
-    bad_migrator = LegacyMigrator(broken)
+    bad_migrator = LegacyMigrator(
+        broken,
+        include_documents=True,
+        include_relationships=True,
+    )
 
     try:
         bad_migrator.apply()

@@ -96,8 +96,13 @@ def test_migration_documented_without_data_loss(tmp_path):
 
     from src.crisp_t.epl.migration import LegacyMigrator
 
-    preview = LegacyMigrator(corpus).preview()
-    result = LegacyMigrator(corpus).apply()
+    scope = {
+        "include_documents": True,
+        "include_metadata": True,
+        "include_relationships": True,
+    }
+    preview = LegacyMigrator(corpus, **scope).preview()
+    result = LegacyMigrator(corpus, **scope).apply()
 
     assert preview.artifact_count == result.artifact_count
     assert corpus.metadata == snapshot

@@ -95,9 +95,9 @@ def init_cmd(ctx, save: str):
 
 @cli.command("import-legacy")
 @click.option("--apply", is_flag=True)
-@click.option("--include-documents/--exclude-documents", default=True)
-@click.option("--include-metadata/--exclude-metadata", default=True)
-@click.option("--include-relationships/--exclude-relationships", default=True)
+@click.option("--include-documents/--exclude-documents", default=False)
+@click.option("--include-metadata/--exclude-metadata", default=False)
+@click.option("--include-relationships/--exclude-relationships", default=False)
 @click.option(
     "--dataframe",
     "dataframe_scope",

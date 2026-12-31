@@ -334,7 +334,12 @@ def run_numeric_analysis(corpus: Corpus) -> dict:
 def migration_preview(corpus: Corpus) -> None:
     section("5. Preview and apply legacy migration")
 
-    migrator = LegacyMigrator(corpus)
+    migrator = LegacyMigrator(
+        corpus,
+        include_documents=True,
+        include_metadata=True,
+        include_relationships=True,
+    )
     preview = migrator.preview()
     print_json("Migration preview", preview.model_dump(mode="json"))
 
