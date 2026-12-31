@@ -1,70 +1,110 @@
-# Contributing to `crisp-t`
+# 🌟 Contributing to CRISP-T
 
-## Please note:
+Thank you for your interest in contributing to CRISP-T! We welcome contributions from everyone. 🎉
 
-* (Optional) We adopt [Git Flow](https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow). Most feature branches are pushed to the repository and deleted when merged to *develop* branch.
-* (**Important**): Submit pull requests to the *develop* branch or *feature/* branches
-* Use *GitHub Issues* for feature requests and bug reports. Include as much information as possible while reporting bugs.
+## 📋 Quick Guidelines
 
+- 🔄 **Branch Strategy**: We use [Git Flow](https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow)
+- ✅ **PR Target**: Submit pull requests to the `develop` branch 
+- 🐛 **Issues**: Use [GitHub Issues](https://github.com/dermatologist/crisp-t/issues) for bug reports and feature requests
 
-## Contributing (Step-by-step)
+---
 
-1. [Fork the repo](http://help.github.com/fork-a-repo) and clone it to your local computer, and set up the upstream remote:
+## 🚀 Getting Started
 
-        git clone https://github.com/dermatologist/crisp-t.git
-        cd crisp-t
-        git remote add upstream https://github.com/dermatologist/crisp-t.git
+### 1️⃣ Fork & Clone
 
-2. Checkout out a new local branch based on your master and update it to the latest (BRANCH-123 is the branch name, You can name it whatever you want. Try to give it a meaningful name. If you are fixing an issue, please include the issue #).
+```bash
+# Fork the repository on GitHub, then clone it
+git clone https://github.com/your-username/crisp-t.git
+cd crisp-t
 
-        git checkout -b BRANCH-123 develop
-        git clean -df
-        git pull --rebase upstream develop
+# Add upstream remote
+git remote add upstream https://github.com/dermatologist/crisp-t.git
+```
 
- > Please keep your code clean. If you find another bug, you want to fix while being in a new branch, please fix it in a separated branch instead.
+### 2️⃣ Create a Feature Branch
 
-3. Push the branch to your fork. Treat it as a backup.
+```bash
+# Create a new branch with a meaningful name (include issue # if applicable)
+git checkout -b feature/issue-123-description develop
 
-        git push origin BRANCH-123
+# Keep it clean!
+git clean -df
+git pull --rebase upstream develop
+```
 
-4. Code
+> 💡 **Tip**: One branch = one feature/fix. Keep your changes focused!
 
-  * Adhere to common conventions you see in the existing code.
-  * Include tests as much as possible, and ensure they pass.
+### 3️⃣ Push to Your Fork
 
-5. Commit to your branch
+```bash
+# Push as a backup
+git push origin feature/issue-123-description
+```
 
-         git commit -m "BRANCH-123: Put change summary here (can be a ticket title)"
+### 4️⃣ Start Coding 🎨
 
-  **NEVER leave the commit message blank!** Provide a detailed, clear, and complete description of your commit!
+- ✨ Follow existing code conventions and style
+- 🧪 Write tests for new functionality
+- ✅ Ensure all tests pass before submitting
 
-6. Update your branch to the latest code.
+### 5️⃣ Commit Your Changes
 
-        git pull --rebase upstream develop
+```bash
+# Write clear, descriptive commit messages
+git commit -m "feat: add new analysis feature for temporal data"
+```
 
-7. **Important** If you have made many commits, please squash them into atomic units of work. (Most Git GUIs such as sourcetree and smartgit offer a squash option)
+> ⚠️ **Never leave commit messages blank!** Be detailed and clear.
 
+### 6️⃣ Sync with Upstream
 
-        git checkout develop
-        git pull --rebase upstream develop
-        git merge --squash BRANCH-123
-        git commit -m "fix: 123"
+```bash
+# Update your branch with latest changes
+git pull --rebase upstream develop
+```
 
-  Push changes to your fork:
+### 7️⃣ Squash Commits (Optional but Recommended)
 
-        git push
+```bash
+# Clean up your commit history
+git checkout develop
+git pull --rebase upstream develop
+git merge --squash feature/issue-123-description
+git commit -m "feat: concise description of the feature"
 
-8. Issue a Pull Request
+# Push to your fork
+git push
+```
 
-  In order to make a pull request:
-  * Click "Pull Request".
-  * Choose the develop branch
-  * Click 'Create pull request'
-  * Fill in some details about your potential patch including a meaningful title.
-  * Click "Create pull request".
+### 8️⃣ Submit a Pull Request 🎯
 
-  Thanks for that -- we'll get to your pull request ASAP. We love pull requests!
+1. Click **"Pull Request"** on GitHub
+2. Select **`develop`** as the base branch
+3. Click **"Create pull request"**
+4. Add a **meaningful title** and **detailed description**
+5. Click **"Create pull request"** again
 
-## Feedback
+🙏 **Thank you!** We'll review your PR as soon as possible. We love pull requests!
 
-   If you need to contact me, see my contact details on my profile page.
+---
+
+## 📞 Questions or Feedback?
+
+Feel free to reach out via:
+
+- 💬 **GitHub Issues** for technical questions
+- 📧 **Email**: Check the maintainer's profile page
+
+---
+
+## 🎯 Best Practices
+
+- ✅ Keep commits atomic and focused
+- ✅ Write meaningful commit messages
+- ✅ Include tests with your changes
+- ✅ Update documentation when needed
+- ✅ Be respectful and collaborative
+
+Happy coding! 🚀✨

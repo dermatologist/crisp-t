@@ -39,6 +39,7 @@ dependencies = [
     "tqdm",
     "pyLDAvis",
     "networkx",
+    "ruamel-yaml>=0.19.1",
 ]
 
 
@@ -87,6 +88,7 @@ crispviz = "crisp_t.vizcli:main"
 crispt = "crisp_t.corpuscli:main"
 crisp-mcp = "crisp_t.mcp.__main__:run_server"
 crisp-ui = "crisp_t.ui.cli:main"
+crisp-epl = "crisp_t.epl.cli:cli"
 
 [project.optional-dependencies]
 ml = ["scikit-learn", "imbalanced-learn", "torch"]

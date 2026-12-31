@@ -285,7 +285,11 @@ class ReadData:
             raise ValueError("No corpus found. Please create a corpus first.")
         file_name.parent.mkdir(parents=True, exist_ok=True)
         with open(file_name, "w") as f:
-            json.dump(corp.model_dump(exclude={"df", "visualization"}), f, indent=4)
+            json.dump(
+                corp.model_dump(mode="json", exclude={"df", "visualization"}),
+                f,
+                indent=4,
+            )
         if (
             corp.df is not None
             and isinstance(corp.df, pd.DataFrame)
@@ -397,10 +401,10 @@ class ReadData:
         # Parse all date-like columns as datetime with errors='coerce'
         for col in df.columns:
             # Skip if it's a text column or already processed
-            if df[col].dtype == 'object':
+            if df[col].dtype == "object":
                 # Try to parse as datetime
                 try:
-                    parsed = pd.to_datetime(df[col], errors='coerce')
+                    parsed = pd.to_datetime(df[col], errors="coerce")
                     # If more than 50% of values were successfully parsed, consider it a date column
                     if parsed.notna().sum() / len(df) > 0.5:
                         df[col] = parsed
@@ -433,15 +437,21 @@ class ReadData:
         # Parse timestamp column to datetime if it exists (with errors='coerce')
         if timestamp_column and timestamp_column in df.columns:
             try:
-                df[timestamp_column] = pd.to_datetime(df[timestamp_column], errors='coerce')
-                logger.info(f"Parsed timestamp column '{timestamp_column}' to datetime (coerce mode)")
+                df[timestamp_column] = pd.to_datetime(
+                    df[timestamp_column], errors="coerce"
+                )
+                logger.info(
+                    f"Parsed timestamp column '{timestamp_column}' to datetime (coerce mode)"
+                )
             except Exception as e:
                 logger.warning(
                     f"Could not parse timestamp column '{timestamp_column}': {e}"
                 )
 
         if comma_separated_text_columns:
-            text_columns = [col.strip() for col in comma_separated_text_columns.split(",")]
+            text_columns = [
+                col.strip() for col in comma_separated_text_columns.split(",")
+            ]
         else:
             text_columns = []
         # remove text columns from the dataframe

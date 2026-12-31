@@ -22,6 +22,7 @@ from typing import Any
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field
 
+from ..epl.models import EpistemicState
 from .document import Document
 
 
@@ -33,9 +34,7 @@ class Corpus(BaseModel):
     id: str = Field(..., description="Unique identifier for the corpus.")
     name: str | None = Field(None, description="Name of the corpus.")
     description: str | None = Field(None, description="Description of the corpus.")
-    score: float | None = Field(
-        None, description="Score associated with the corpus."
-    )
+    score: float | None = Field(None, description="Score associated with the corpus.")
     documents: list[Document] = Field(
         default_factory=list, description="List of documents in the corpus."
     )
@@ -43,13 +42,18 @@ class Corpus(BaseModel):
         None, description="Numeric data associated with the corpus."
     )
     visualization: dict[str, Any] = Field(
-        default_factory=dict, description="Visualization data associated with the corpus."
+        default_factory=dict,
+        description="Visualization data associated with the corpus.",
     )
     model_config = ConfigDict(
         arbitrary_types_allowed=True
     )  # required for pandas DataFrame
     metadata: dict = Field(
         default_factory=dict, description="Metadata associated with the corpus."
+    )
+    epl: EpistemicState = Field(
+        default_factory=EpistemicState,
+        description="Typed epistemic provenance state for the corpus.",
     )
 
     def pretty_print(self, show="all"):
@@ -119,19 +123,25 @@ class Corpus(BaseModel):
                     try:
                         num_docs = int(sub_command)
                     except ValueError:
-                        print(f"{RED}Invalid number for documents: {sub_command}. Using default (5).{RESET}")
+                        print(
+                            f"{RED}Invalid number for documents: {sub_command}. Using default (5).{RESET}"
+                        )
 
                 print(f"\n{BOLD}{GREEN}=== Documents ==={RESET}")
                 print(f"Total documents: {len(self.documents)}")
-                print(f"Showing first {min(num_docs, len(self.documents))} document(s):\n")
+                print(
+                    f"Showing first {min(num_docs, len(self.documents))} document(s):\n"
+                )
 
                 for i, doc in enumerate(self.documents[:num_docs], 1):
                     print(f"{CYAN}Document {i}:{RESET}")
                     print(f"  {BOLD}Name:{RESET} {doc.name}")
                     print(f"  {BOLD}ID:{RESET} {doc.id}")
                     # Show a snippet of text if available
-                    if hasattr(doc, 'text') and doc.text:
-                        text_snippet = doc.text[:200] + "..." if len(doc.text) > 200 else doc.text
+                    if hasattr(doc, "text") and doc.text:
+                        text_snippet = (
+                            doc.text[:200] + "..." if len(doc.text) > 200 else doc.text
+                        )
                         print(f"  {BOLD}Text:{RESET} {text_snippet}")
                     print()
 
@@ -141,7 +151,9 @@ class Corpus(BaseModel):
                 if sub_command == "metadata":
                     # Show DataFrame metadata columns (columns starting with metadata_)
                     print(f"\n{BOLD}{GREEN}=== DataFrame Metadata Columns ==={RESET}")
-                    metadata_cols = [col for col in self.df.columns if col.startswith("metadata_")]
+                    metadata_cols = [
+                        col for col in self.df.columns if col.startswith("metadata_")
+                    ]
                     if metadata_cols:
                         print(f"Found {len(metadata_cols)} metadata column(s):")
                         for col in metadata_cols:
@@ -152,11 +164,15 @@ class Corpus(BaseModel):
                             # Show unique values if not too many
                             unique_count = self.df[col].nunique()
                             if unique_count <= 10:
-                                print(f"    Unique values ({unique_count}): {list(self.df[col].unique())}")
+                                print(
+                                    f"    Unique values ({unique_count}): {list(self.df[col].unique())}"
+                                )
                             else:
                                 print(f"    Unique values: {unique_count}")
                     else:
-                        print("No metadata columns found (columns starting with 'metadata_')")
+                        print(
+                            "No metadata columns found (columns starting with 'metadata_')"
+                        )
                 elif sub_command == "stats":
                     # Show DataFrame statistics
                     self._print_dataframe_stats()
@@ -208,7 +224,9 @@ class Corpus(BaseModel):
 
         # Handle stats command (deprecated, redirect to dataframe stats)
         if main_command == "stats":
-            print(f"{YELLOW}Note: 'stats' is deprecated. Use 'dataframe stats' instead.{RESET}")
+            print(
+                f"{YELLOW}Note: 'stats' is deprecated. Use 'dataframe stats' instead.{RESET}"
+            )
             if self.df is not None:
                 self._print_dataframe_stats()
             else:
@@ -235,6 +253,7 @@ class Corpus(BaseModel):
                 for val, count in self.df[col].value_counts().items():
                     print(f"      {val}: {count}")
                 print()
+
     def get_all_df_column_names(self):
         """
         Get a list of all column names in the DataFrame.
@@ -321,9 +340,7 @@ class Corpus(BaseModel):
         Args:
             document_id: ID of the document to remove.
         """
-        self.documents = [
-            doc for doc in self.documents if doc.id != document_id
-        ]
+        self.documents = [doc for doc in self.documents if doc.id != document_id]
 
     def update_metadata(self, key: str, value: Any):
         """
@@ -378,7 +395,5 @@ class Corpus(BaseModel):
         """
         rels = self.get_relationships()
         return [
-            rel
-            for rel in rels
-            if keyword in rel["first"] or keyword in rel["second"]
+            rel for rel in rels if keyword in rel["first"] or keyword in rel["second"]
         ]

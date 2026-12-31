@@ -1,15 +1,19 @@
 ---
 name: crisp-mcp
-description: qualitative and mixed-data research analysis using crisp-t mcp tools. use when analyzing interviews, focus groups, field notes, observations, documents, open-ended surveys, or linked numeric data; selecting or applying grounded theory, thematic analysis, reflexive thematic analysis, qualitative content analysis, framework analysis, or mixed methods; and producing traceable computationally assisted qualitative findings via mcp server.
+description: epistemic and mixed-data sense-making using crisp-t MCP tools. use for evidence and alternative tracking, joint displays, lineage, confidence assessment, human decision requests, theory paths, grounded theory, thematic analysis, reflexive thematic analysis, qualitative content analysis, framework analysis, and mixed-methods integration.
 ---
 
-# CRISP-T Qualitative and Mixed-Data Analysis via MCP
+# CRISP-T Epistemic Mixed-Data Sense-Making via MCP
 
 ## Purpose
 
-Use CRISP-T MCP tools to support methodologically explicit qualitative and mixed-data research. Treat computation as an aid to interpretation, not a substitute for qualitative reasoning.
+Use CRISP-T MCP tools to build inspectable epistemic reasoning across assumptions, methods, evidence, interpretations, alternatives, human decisions, and theory. Treat computation as an aid to interpretation, not a substitute for qualitative reasoning.
 
-**If the CRISP-T MCP server is not available, inform the user and use crisp-cli skill instead. If both are unavailable, inform the user that no analysis can be performed.**
+Read [EPL sense-making reference](../crisp-cli/epistemic-sensemaking.md) before substantive analysis. It defines the primary sense-making loop, integration statuses, joint displays, confidence rules, and lineage checks.
+
+**If CRISP-T is not available locally or in the active environment, install it from PyPI with ML support by default: `pip install "crisp-t[ml]"`. If XGBoost is required, use `pip install "crisp-t[ml,xg]"`.**
+
+**If the CRISP-T MCP server is not available, start it with `crisp-mcp` if the executable is installed. If the server still cannot start, use the crisp-cli skill instead. If both workflows are unavailable, inform the user and stop rather than treating the analysis as complete.**
 
 ## Start by selecting the methodology
 
@@ -44,7 +48,18 @@ Use this decision guide when recommending a method:
 
 Declare the selected methodology and intended analytic product in the report. If a complete methodology cannot be followed, describe the work accurately as an exploratory analysis or as using selected techniques.
 
-## Qualitative sensemaking rules
+## Epistemic sense-making rules
+
+- Start with an integration question and method, not a tool call.
+- Separate assumptions, source accounts, computational outputs, numeric findings, and integrated inferences.
+- Use `create_evidence_bundle` for bounded, source-linked evidence rather than converting outputs directly into findings.
+- Record whether qualitative and numeric streams converge, complement, expand, explain, develop, inform sampling, contradict, or remain unresolved.
+- Use `propose_inference`, `challenge_inference`, `assess_confidence`, and `trace_lineage` to build and test claims.
+- Use `generate_joint_display` or an explicitly bounded joint-display specification for cross-modal integration.
+- Preserve unknown quality and contradiction. Confidence scores are diagnostic, not truth or probability.
+- MCP tools may propose and challenge but cannot approve or reject protected transitions. Use `request_decision` to pause for human review through the CLI.
+- Pause for human confirmation before migration apply, YAML replacement, joint-display interpretation, theory-path completion, protected inference activation, or graph publication/sharing.
+- Answer what supports, contradicts, assumes, and approved an inference through lineage queries rather than prose alone.
 
 - Read a purposeful, varied sample before broad automation.
 - Define the unit of storage, coding, comparison, case, linkage, and inference.
@@ -71,6 +86,9 @@ Topic assignment is required when downstream CRISP-T document-level topic analys
 Use the CRISP‑T MCP server to run a full, _documented_ qualitative analysis workflow—linking textual narratives and numeric data—using computational triangulation and the selected qualitative methodology.
 
 This skill assumes:
+
+- The analysis is recorded as EPL artifacts, links, audit events, confidence history, and human decisions when a corpus is available.
+- A successful MCP result preserves the proposal or challenge but does not imply validation or activation.
 
 - The **CRISP‑T MCP server** is available as an MCP server called crisp.
 - The server exposes several tools for **corpus management, text coding, numeric analysis, triangulation, and export**
@@ -112,6 +130,7 @@ Typical scenarios:
 - Use `workspace/reports/` only for human-readable reports.
 - Use `workspace/visualizations/` only for generated images or HTML.
 - Keep qualitative artifacts under `workspace/qualitative/`, including codes, excerpts, memos, comparisons, categories, sampling decisions, and audit records.
+- Preserve EPL state in `workspace/corpus/corpus.json`; use YAML export/import only as an explicit projection workflow.
 - Intermediate corpora may use descriptive directories under `workspace/`, such as `workspace/corpus_topics/` or `workspace/corpus_assigned/`.
 - Do not create top-level `analysis_output`, `results`, or `visualizations` directories unless the user asks.
 - If source CSVs are in `./downloads`, import from there but write generated artifacts to `workspace/`.
@@ -121,9 +140,33 @@ Typical scenarios:
 > Always **discover** the available tools from the CRISP‑T MCP server first, then map them to the workflow below.
 > Tool names in this file are **illustrative**; prefer the _actual_ tool names and schemas exposed by the server.
 
-## Staged workflow
+## Staged epistemic workflow
 
-### 1. Establish design
+Before command or tool selection, establish:
+
+1. the integration question;
+2. the methodological tradition;
+3. the unit of analysis;
+4. the text and numeric evidence streams;
+5. the expected integration status;
+6. the human responsible for protected decisions.
+
+Use this order for every mixed-data analysis:
+
+1. **Import and verify:** preserve the corpus and confirm text/row linkage.
+2. **Create evidence:** use source-linked evidence bundles rather than turning computational outputs directly into findings.
+3. **Interpret methodologically:** produce codes, categories, memos, numeric summaries, or models appropriate to the declared methodology.
+4. **Challenge:** search for contradictory evidence and plausible alternatives.
+5. **Create a joint display:** compare the streams through typed, bounded selectors. Preserve stream labels, units, datatype, join key, aggregation, per-stream status, unresolved evidence, and proposed integration status: convergence, complementarity, expansion, explanation, development, sampling, contradiction, or unresolved.
+6. **Request joint-display review:** show a compact human summary and keyed previews, then ask for correction or confirmation. Do not convert the proposed status into a human conclusion.
+7. **Propose:** create a proposition or inference with support and challenge links.
+8. **Assess and review:** run confidence, validate references and transitions, and request a human decision; MCP cannot approve.
+9. **Review and export theory:** verify theory-path artifact IDs and edge IDs, alternatives, evidence, confidence, decisions, scope, and limitations.
+10. **Trace and report:** answer lineage questions before presenting the interpretation as theory.
+
+The old computational procedures below remain implementation detail. They must not replace the sense-making loop above.
+
+### 1. Establish design and integration record
 
 - Select and declare the methodology.
 - Confirm research question, intended output, data types, cases, analytic units, and integration purpose.
@@ -410,14 +453,35 @@ In the memo:
 - Highlight **convergences, divergences, and surprises**
 - Emphasize that triangulation is about **enriching and challenging** interpretations, not “proving” them
 
-### 7. Synthesis and theory‑building
+### 7. EPL synthesis and theory-building
+
+Before calling EPL proposal or theory tools:
+
+- Separate migration candidates, source records, computational outputs, evidence, interpretations, alternatives, confidence, and decisions.
+- Ask for confirmation before migration apply or YAML replacement.
+- Present the joint-display human summary and unresolved streams before assigning integration status.
+- Use `migrate_legacy` in preview mode first and apply only after explicit scope confirmation.
+- Use `request_decision` to create pending human review. It performs no approval or rejection.
+- Preserve the current artifact version for protected activation or validation requests.
+- Export and visualize GraphML/GEXF/JSON as review aids, not as proof or approval:
+
+```bash
+uv run crisp-epl --inp workspace/corpus graph-export --format graphml --out workspace/visualizations/PATH-001.graphml
+uv run crispviz --inp workspace/visualizations/PATH-001.graphml --out workspace/visualizations --graph --graph-layout kamada_kawai
+```
+
+For direct graph-file input, `--inp` is the exported JSON/GraphML/GEXF file, not a corpus directory.
 
 1. Integrate insights from:
    - Qualitative categories and themes
    - Numeric patterns and contrasts
    - Triangulation matrices and summaries
-2. Propose **tentative theoretical statements** or propositions:
+2. Use `propose_inference` or the corresponding Python/CLI EPL API to create **tentative theoretical statements** or propositions:
    - “In this context, participants who X tend to Y, especially when Z…”
+
+- Connect each claim to supporting evidence, contradiction, assumptions, alternatives, confidence history, and a requested human decision before activation.
+- Ask the human to confirm theory-path artifact IDs and edge IDs, scope, unresolved limitations, and whether the path is ready for review or publication.
+
 3. Explicitly note:
    - Alternative explanations
    - Data limitations

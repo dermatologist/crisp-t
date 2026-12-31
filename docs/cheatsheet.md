@@ -94,7 +94,7 @@ crisp --inp ./corpus --query "groupby('category')['value'].mean()"
 - `--filters <key=val>`: Filter data before analysis (e.g., `category=A`).
 - `--outcome <col>`: Target variable for ML/Regression.
 - `--include <cols>`: specific columns to include in analysis.
-- `--aggregation <strategy>`: Aggregation strategy when multiple documents link to one row. Choices: `majority`, `mean`, `first`, `mode`. (Used with cross-modal analysis. [More details](../notes/text_metadata_outcomes_ml.md)).
+- `--aggregation <strategy>`: Aggregation strategy when multiple documents link to one row. Choices: `majority`, `mean`, `first`, `mode`. (Used with cross-modal analysis. [More details](https://github.com/dermatologist/crisp-t/blob/develop/notes/text_metadata_outcomes_ml.md)).
 
 ---
 
@@ -199,8 +199,8 @@ crispt --inp ./corpus --print "dataframe metadata"
 
 - **Keyword Linking**: Default. Matches text keywords to dataframe columns.
 - **ID Linking**: Use `--linkage id` to match Document ID to a DataFrame column.
-- **Temporal Linking**: `crispt --temporal-link "window:timestamp:300"` links by time proximity (in seconds). [More details](../notes/TEMPORAL_ANALYSIS.md)
-- **Embedding Linking**: `crispt --embedding-link "cosine:1:0.7"` [More details](../notes/EMBEDDING_LINKING.md)
+- **Temporal Linking**: `crispt --temporal-link "window:timestamp:300"` links by time proximity (in seconds). [More details](https://github.com/dermatologist/crisp-t/blob/develop/notes/TEMPORAL_ANALYSIS.md)
+- **Embedding Linking**: `crispt --embedding-link "cosine:1:0.7"` [More details](https://github.com/dermatologist/crisp-t/blob/develop/notes/EMBEDDING_LINKING.md)
 
 **Filtering:**
 
