@@ -31,7 +31,7 @@ CRISP-T is grounded in mixed-methods integration and interpretive qualitative re
 
 The Epistemic Provenance Layer adds an EPL record to the existing corpus. Computational outputs remain proposals until researchers review them in context. Mixed-method convergence, complementarity, divergence, expansion, explanation, sampling, and unresolved evidence can then be documented rather than implied by a chart or coefficient.
 
-Learn more in [EPL documentation](docs/EPL.md), [MCP documentation](docs/MCP_SERVER.md), and [Mettler et al. (2025)](https://aisel.aisnet.org/cais/vol56/iss1/14/).
+Learn more in [EPL documentation](docs/EPL.md), [MCP documentation](docs/MCP_SERVER.md).
 
 ## 👩 Human Workflow
 
@@ -226,7 +226,6 @@ CRISP-T can be used directly from **Microsoft Teams** and **Slack** via a bot bu
 - **[CLI Cheatsheet](docs/cheatsheet.md)**
 - **[Demo / Tutorial](docs/DEMO.md)**
 - [Full Documentation](https://dermatologist.github.io/crisp-t/)
-- [Mettler et al. (2025)](https://aisel.aisnet.org/cais/vol56/iss1/14/) - Methodological Reflection
 
 ## 🤝 Collaborate
 
