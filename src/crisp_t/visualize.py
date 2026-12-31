@@ -1104,9 +1104,11 @@ class QRVisualize:
                 node_size_map_by_id[node_id] = 400.0
 
         # Add edges
+        edge_labels = {}
         for edge in edges:
             source = str(edge.get("source"))
             target = str(edge.get("target"))
+            relation = str(edge.get("relation", ""))
             # If edge introduces unknown nodes, add with default properties
             if source not in G:
                 G.add_node(source, label="metadata")
@@ -1122,7 +1124,9 @@ class QRVisualize:
                 )
                 node_color_map_by_id[target] = color_map.get("metadata", "#CCCCCC")
                 node_size_map_by_id[target] = 400.0
-            G.add_edge(source, target)
+            G.add_edge(source, target, relation=relation)
+            if relation:
+                edge_labels[(source, target)] = relation
 
         # Create figure
         fig, ax = plt.subplots(figsize=(16, 12))
@@ -1147,7 +1151,20 @@ class QRVisualize:
             edge_color="#CCCCCC",
             width=1.5,
             alpha=0.6,
+            arrows=True,
+            arrowstyle="-|>",
+            arrowsize=12,
         )
+        if edge_labels:
+            nx.draw_networkx_edge_labels(
+                G,
+                pos,
+                edge_labels=edge_labels,
+                ax=ax,
+                font_size=7,
+                font_color="#444444",
+                rotate=False,
+            )
 
         # Build aligned arrays for node attributes
         nodelist = list(G.nodes())

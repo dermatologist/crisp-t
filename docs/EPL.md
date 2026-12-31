@@ -93,6 +93,26 @@ crisp-epl --inp ./corpus graph-export --format graphml --out ./epl.graphml
 crisp-epl --inp ./corpus graph-export --format gexf --out ./epl.gexf
 ```
 
+Exported graph files can be rendered directly with `crispviz`:
+
+```bash
+crispviz --inp ./epl.json --out ./visualizations --graph --graph-layout kamada_kawai
+crispviz --inp ./epl.graphml --out ./visualizations --graph --graph-layout kamada_kawai
+crispviz --inp ./epl.gexf --out ./visualizations --graph --graph-layout kamada_kawai
+```
+
+For graph-file input, `--inp` is the exported file, not a corpus directory. Graph export keeps EPL artifact summaries and typed relations; the resulting PNG includes edge relation labels.
+
+Exported graph files can also be rendered directly by `crispviz`:
+
+```bash
+crispviz --inp ./epl.json --out ./visualizations --graph --graph-layout kamada_kawai
+crispviz --inp ./epl.graphml --out ./visualizations --graph --graph-layout kamada_kawai
+crispviz --inp ./epl.gexf --out ./visualizations --graph --graph-layout kamada_kawai
+```
+
+For graph-file input, `--inp` is the exported JSON/GraphML/GEXF file, not a corpus directory. The generated PNG includes node summaries and EPL relation labels.
+
 Rejected and deprecated links remain in history but are excluded from default justification paths.
 
 ## JSON and YAML Rules
