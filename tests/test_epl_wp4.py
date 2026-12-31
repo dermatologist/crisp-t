@@ -202,6 +202,27 @@ def test_progressive_artifact_representation_summary_detail_raw():
     assert "audit" in raw
 
 
+def test_lineage_query_handles_5000_artifacts_without_failure():
+    corpus = make_corpus()
+    registry = EplRegistry(corpus)
+    artifacts = []
+    for index in range(5000):
+        artifacts.append(
+            registry.create(
+                Assumption,
+                f"Assumption {index}",
+                "Scale test assumption",
+                responsible_party="researcher-001",
+                provenance=provenance(),
+                statement=f"Premise {index}",
+            )
+        )
+
+    result = LineageQuery(corpus).subgraph(artifacts[-1].id, depth=1)
+
+    assert result.nodes == [artifacts[-1].id]
+
+
 def test_safe_joint_display_materializes_allowed_selectors_only():
     corpus, _, _, _, _ = build_lineage()
     registry = EplRegistry(corpus)
@@ -273,6 +294,35 @@ def test_joint_display_preserves_duplicate_dataframe_column_streams():
     assert result.status == "complete"
     assert result.human_summary["title"] == "Duplicate numeric streams"
     assert result.human_summary["integration_status"] == "unresolved"
+
+
+def test_joint_display_supports_document_metadata_and_saved_query_selectors():
+    corpus = make_corpus()
+    corpus.metadata["saved_queries"] = {
+        "care_rows": [{"document_id": "doc-1", "count": 1}]
+    }
+    corpus.documents[0].metadata["topic"] = "care"
+    registry = EplRegistry(corpus)
+    display = registry.create(
+        JointDisplay,
+        "Metadata display",
+        "Document metadata and saved query",
+        responsible_party="researcher-001",
+        provenance=provenance(),
+        question="Compare metadata and saved query",
+        evidence_streams=[
+            {"type": "document_metadata", "selector": "doc-1.topic"},
+            {"type": "saved_query", "selector": "care_rows"},
+        ],
+    )
+
+    result = JointDisplayService(corpus).materialize(display.id)
+
+    assert result.unresolved == []
+    assert result.values["document_metadata:doc-1.topic"] == "care"
+    assert result.values["saved_query:care_rows"] == [
+        {"document_id": "doc-1", "count": 1}
+    ]
 
 
 def test_joint_display_rejects_arbitrary_expressions_and_reports_missing_evidence():

@@ -468,12 +468,15 @@ def export_yaml(ctx, out_path):
 @cli.command("import-yaml")
 @click.option("--projection", required=True, type=click.Path())
 @click.option("--allow-replace", is_flag=True)
+@click.option("--decision", "human_decision_id", type=str)
 @click.option("--save", type=click.Path())
 @click.pass_context
-def import_yaml(ctx, projection, allow_replace, save):
+def import_yaml(ctx, projection, allow_replace, human_decision_id, save):
     corpus = _load_corpus(ctx.obj["inp"])
     report = YamlProjectSerializer(corpus).import_projection(
-        projection, allow_replace=allow_replace
+        projection,
+        allow_replace=allow_replace,
+        human_decision_id=human_decision_id,
     )
     if save:
         _save(corpus, save)

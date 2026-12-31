@@ -12,6 +12,8 @@ class LineageResult:
     links: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     omitted_count: int = 0
+    audit_history: list[dict] = field(default_factory=list)
+    confidence_history: list[dict] = field(default_factory=list)
 
 
 class LineageQuery:
@@ -99,8 +101,11 @@ class LineageQuery:
         nodes = {artifact_id}
         links = []
         for link in self._active_links(include_status=None):
-            if link.target == artifact_id and link.type == LinkType.CONTRADICTS:
+            if link.type == LinkType.CONTRADICTS and (
+                link.target == artifact_id or link.source == artifact_id
+            ):
                 nodes.add(link.source)
+                nodes.add(link.target)
                 links.append(link.id)
         return LineageResult("Contradiction paths", sorted(nodes), sorted(set(links)))
 
@@ -108,8 +113,11 @@ class LineageQuery:
         nodes = {artifact_id}
         links = []
         for link in self._active_links(include_status=None):
-            if link.target == artifact_id and link.type == LinkType.CONSIDERS:
+            if link.type == LinkType.CONSIDERS and (
+                link.target == artifact_id or link.source == artifact_id
+            ):
                 nodes.add(link.source)
+                nodes.add(link.target)
                 links.append(link.id)
         return LineageResult(
             "Alternative explanations", sorted(nodes), sorted(set(links))
@@ -188,7 +196,26 @@ class LineageQuery:
             for link in self.corpus.epl.links
             if link.source == artifact_id or link.target == artifact_id
         )
-        return LineageResult("Artifact audit and confidence history", nodes, links)
+        audit_history = [
+            event.model_dump(mode="json")
+            for event in self.corpus.epl.audit_events
+            if event.target_artifact == artifact_id
+        ]
+        confidence_history = (
+            [
+                assessment.model_dump(mode="json")
+                for assessment in artifact.confidence_history
+            ]
+            if artifact
+            else []
+        )
+        return LineageResult(
+            "Artifact audit and confidence history",
+            nodes,
+            links,
+            audit_history=audit_history,
+            confidence_history=confidence_history,
+        )
 
 
 def artifact_representation(corpus, artifact_id: str, level: str = "summary"):

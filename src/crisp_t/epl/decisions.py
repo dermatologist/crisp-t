@@ -7,6 +7,7 @@ from .models import (
     AuditEvent,
     BaseArtifact,
     Decision,
+    LinkType,
     ProvenanceRecord,
 )
 
@@ -94,22 +95,45 @@ class DecisionService:
             )
 
         if target_version is not None and target_version != target.version:
-            self._decision(
-                target,
-                requested_action,
-                "reject",
-                "Approval rejected because target version is stale: " + rationale,
-                actor,
-                alternatives_considered or [],
-                target_version,
+            raise ValueError(  # noqa: TRY003
+                f"Decision target version is stale: expected {target.version}, received {target_version}"
             )
-            self._audit(actor, "approve", target, "rejected")
-            rejected = target.model_copy(deep=True)
-            rejected.status = ArtifactStatus.REJECTED
-            rejected.version += 1
-            rejected.updated_at = datetime.now(UTC)
-            self._replace(rejected)
-            return rejected
+
+        if requested_action in {
+            "validate",
+            "validated",
+            "activate",
+            "active",
+            "approve_theory_path",
+        }:
+            supporting_links = [
+                link
+                for link in self.corpus.epl.links
+                if link.type == LinkType.SUPPORTS
+                and (link.target == artifact_id or link.source == artifact_id)
+            ]
+            supporting_ids = getattr(target, "supported_by", [])
+            if not supporting_links and not supporting_ids:
+                raise ValueError(
+                    "Protected activation requires supporting evidence"
+                )  # noqa: TRY003
+
+            if target.confidence and target.confidence.label == "high":
+                has_alternative = any(
+                    link.type == LinkType.CONSIDERS
+                    and (
+                        (link.target == artifact_id and link.source.startswith("ALT-"))
+                        or (
+                            link.source == artifact_id
+                            and link.target.startswith("ALT-")
+                        )
+                    )
+                    for link in self.corpus.epl.links
+                )
+                if not has_alternative and not alternatives_considered:
+                    raise ValueError(  # noqa: TRY003
+                        "High-confidence activation requires an alternative or approved rationale"
+                    )
 
         self._decision(
             target,

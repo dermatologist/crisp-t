@@ -160,7 +160,10 @@ class YamlProjectSerializer:
         return artifact, []
 
     def import_projection(  # noqa: C901
-        self, project_dir, allow_replace: bool = False
+        self,
+        project_dir,
+        allow_replace: bool = False,
+        human_decision_id: str | None = None,
     ) -> YamlImportReport:
         project_dir = Path(project_dir)
         epl_dir = project_dir / "epl"
@@ -288,14 +291,17 @@ class YamlProjectSerializer:
                         }
                     )
 
-        if (
-            conflicts
-            and not allow_replace
-            and any(
-                conflict["resolution"] == "replace_requires_allow_replace"
-                for conflict in conflicts
-            )
-        ):
+        differing_conflicts = [
+            conflict
+            for conflict in conflicts
+            if conflict["resolution"]
+            in {
+                "replace_requires_allow_replace",
+                "replace",
+            }
+        ]
+
+        if differing_conflicts and not allow_replace:
             return YamlImportReport(
                 success=False,
                 imported_artifact_count=len(artifacts),
@@ -305,6 +311,40 @@ class YamlProjectSerializer:
                     "Existing artifacts differ; replacement requires allow_replace=True and a human decision"
                 ],
             )
+
+        if differing_conflicts and allow_replace:
+            from .models import Decision
+
+            decision = next(
+                (
+                    artifact
+                    for artifact in self.corpus.epl.artifacts
+                    if isinstance(artifact, Decision)
+                    and artifact.id == human_decision_id
+                    and artifact.decision == "approve"
+                ),
+                None,
+            )
+            if decision is None:
+                return YamlImportReport(
+                    success=False,
+                    conflicts=conflicts,
+                    errors=[
+                        "YAML replacement requires an existing approved human Decision"
+                    ],
+                )
+
+            approved_targets = {
+                conflict["artifact_id"] for conflict in differing_conflicts
+            }
+            if decision.target not in approved_targets:
+                return YamlImportReport(
+                    success=False,
+                    conflicts=conflicts,
+                    errors=[
+                        "The approved human Decision does not cover all YAML replacement targets"
+                    ],
+                )
 
         incoming_changed = (
             artifacts != self.corpus.epl.artifacts
@@ -332,6 +372,23 @@ class YamlProjectSerializer:
                 conflicts=conflicts,
                 errors=[issue.message for issue in validation.errors],
             )
+
+        if differing_conflicts:
+            from .models import AuditEvent
+
+            for conflict in differing_conflicts:
+                sequence = len(self.corpus.epl.audit_events) + 1
+                self.corpus.epl.audit_events.append(
+                    AuditEvent(
+                        id=f"EVT-{sequence:04d}",
+                        sequence_number=sequence,
+                        actor=decision.provenance.created_by,
+                        action="replace_yaml",
+                        target_artifact=conflict["artifact_id"],
+                        target_version=conflict["incoming_version"],
+                        result="accepted",
+                    )
+                )
 
         return YamlImportReport(
             success=True,

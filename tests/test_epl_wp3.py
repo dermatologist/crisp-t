@@ -149,20 +149,35 @@ def test_ai_cannot_approve_and_human_decision_requires_current_version():
     except PermissionError:
         pass
 
-    outdated = decisions.approve(
-        inference.id,
-        requested_action="validate",
-        rationale="Human approval",
-        actor=human(),
-        target_version=999,
-    )
-    assert outdated.status == "rejected"
+    try:
+        decisions.approve(
+            inference.id,
+            requested_action="validate",
+            rationale="Human approval",
+            actor=human(),
+            target_version=999,
+        )
+        raise AssertionError("stale approval should fail")  # noqa: TRY003
+    except ValueError as exc:
+        assert "stale" in str(exc).lower()
+    assert inference.status == ArtifactStatus.UNDER_REVIEW
 
 
 def test_human_decision_activates_inference_and_records_audit():
     corpus = make_corpus()
     inference = make_inference(corpus)
     inference.status = ArtifactStatus.UNDER_REVIEW
+    registry = EplRegistry(corpus)
+    evidence = registry.create(
+        EvidenceBundle,
+        "Supporting evidence",
+        "Source-linked evidence",
+        responsible_party="researcher-001",
+        provenance=provenance(),
+        references=[],
+        inclusion_rationale="Relevant evidence",
+    )
+    registry.link(evidence.id, inference.id, LinkType.SUPPORTS)
 
     decision = DecisionService(corpus).approve(
         inference.id,

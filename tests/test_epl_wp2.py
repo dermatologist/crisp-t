@@ -4,6 +4,7 @@ import pandas as pd
 
 from src.crisp_t.epl import (
     Actor,
+    AlternativeExplanation,
     ArtifactReference,
     Assumption,
     EplRegistry,
@@ -289,6 +290,32 @@ def test_migration_excluded_relationships_are_not_validated():
     result = LegacyMigrator(corpus, include_relationships=False).apply()
 
     assert result.artifact_count == 0
+
+
+def test_challenge_direction_is_valid():
+    corpus = make_corpus()
+    registry = EplRegistry(corpus)
+    inference = registry.create(
+        Inference,
+        "Inference",
+        "Summary",
+        responsible_party="researcher-001",
+        provenance=provenance(),
+        statement="Care predicts satisfaction",
+    )
+    alternative = registry.create(
+        AlternativeExplanation,
+        "Alternative",
+        "Context alternative",
+        responsible_party="researcher-001",
+        provenance=provenance(),
+        statement="Context explains the association",
+    )
+
+    registry.link(alternative.id, inference.id, LinkType.CONSIDERS)
+
+    report = EplValidator(corpus).validate()
+    assert report.is_valid
 
 
 def test_migration_apply_rolls_back_on_validation_failure():

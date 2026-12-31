@@ -48,7 +48,7 @@ The public package exposes registries, validators, confidence and decision servi
 Use `crisp-epl --inp ./corpus --format json` for machine-readable output.
 
 ```bash
-crisp-epl --inp ./corpus list --format json
+crisp-epl --inp ./corpus --format json list
 crisp-epl --inp ./corpus propose-inference --actor researcher-001 --title "Care pattern" --summary "Pattern summary" --statement "Care predicts satisfaction" --save ./corpus
 crisp-epl --inp ./corpus challenge-inference INF-001 --actor researcher-001 --statement "Context may explain the association" --save ./corpus
 crisp-epl --inp ./corpus validate

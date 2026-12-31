@@ -1,8 +1,12 @@
+import hashlib
+import json
 from dataclasses import dataclass, field
 
 from .models import (
+    ActorKind,
     ArtifactStatus,
     BaseArtifact,
+    Decision,
     EpistemicLink,
     EvidenceBundle,
     Inference,
@@ -61,7 +65,7 @@ class EplValidator:
         self._validate_cycles(state.links, report)
         return report
 
-    def _validate_artifact(
+    def _validate_artifact(  # noqa: C901
         self,
         artifact: BaseArtifact,
         artifacts: dict[str, BaseArtifact],
@@ -97,21 +101,29 @@ class EplValidator:
                         )
                     )
                 elif reference.sha256:
-                    report.warnings.append(
-                        ValidationIssue(
-                            "hash-verification",
-                            f"Reference {reference.locator} has a hash, but source digest verification was not performed",
-                            artifact.id,
-                            "warning",
+                    source_value = resolved
+                    if hasattr(source_value, "model_dump"):
+                        source_value = source_value.model_dump(mode="json")
+                    encoded = json.dumps(
+                        source_value, sort_keys=True, default=str
+                    ).encode("utf-8")
+                    digest = hashlib.sha256(encoded).hexdigest()
+                    if digest != reference.sha256:
+                        report.errors.append(
+                            ValidationIssue(
+                                "hash-mismatch",
+                                f"Reference {reference.locator} no longer matches its recorded SHA-256",
+                                artifact.id,
+                            )
                         )
-                    )
 
         if isinstance(artifact, Inference) and artifact.status in {
             ArtifactStatus.VALIDATED,
             ArtifactStatus.ACTIVE,
         }:
             has_supported_link = any(
-                link.target == artifact.id and link.type == LinkType.SUPPORTS
+                (link.target == artifact.id or link.source == artifact.id)
+                and link.type == LinkType.SUPPORTS
                 for link in self.corpus.epl.links
             )
             if not artifact.supported_by and not has_supported_link:
@@ -119,6 +131,101 @@ class EplValidator:
                     ValidationIssue(
                         "missing-evidence",
                         f"Inference {artifact.id} is {artifact.status.value} but has no evidence",
+                        artifact.id,
+                    )
+                )
+
+            if artifact.status == ArtifactStatus.ACTIVE:
+                if artifact.confidence is None:
+                    report.errors.append(
+                        ValidationIssue(
+                            "missing-confidence",
+                            f"Active inference {artifact.id} has no confidence assessment",
+                            artifact.id,
+                        )
+                    )
+
+                has_alternative = any(
+                    (link.target == artifact.id and link.source.startswith("ALT-"))
+                    or (link.source == artifact.id and link.target.startswith("ALT-"))
+                    for link in self.corpus.epl.links
+                    if link.type == LinkType.CONSIDERS
+                )
+                if (
+                    artifact.confidence
+                    and artifact.confidence.label == "high"
+                    and not has_alternative
+                ):
+                    has_approved_explanation = any(
+                        isinstance(item, Decision)
+                        and item.target == artifact.id
+                        and item.decision == "approve"
+                        for item in artifacts.values()
+                    )
+                    if not has_approved_explanation:
+                        report.errors.append(
+                            ValidationIssue(
+                                "missing-high-confidence-alternative",
+                                f"High-confidence inference {artifact.id} needs an alternative or approved rationale",
+                                artifact.id,
+                            )
+                        )
+
+        if artifact.status in {ArtifactStatus.VALIDATED, ArtifactStatus.ACTIVE}:
+            if artifact.provenance.created_by.kind != ActorKind.HUMAN:
+                report.errors.append(
+                    ValidationIssue(
+                        "non-human-responsibility",
+                        f"Protected artifact {artifact.id} is not human responsible",
+                        artifact.id,
+                    )
+                )
+
+            if artifact.status == ArtifactStatus.ACTIVE:
+                if artifact.confidence is None:
+                    report.errors.append(
+                        ValidationIssue(
+                            "missing-confidence",
+                            f"Active inference {artifact.id} has no confidence assessment",
+                            artifact.id,
+                        )
+                    )
+                has_alternative = any(
+                    (link.target == artifact.id and link.source.startswith("ALT-"))
+                    or (link.source == artifact.id and link.target.startswith("ALT-"))
+                    for link in self.corpus.epl.links
+                    if link.type == LinkType.CONSIDERS
+                )
+                if (
+                    artifact.confidence
+                    and artifact.confidence.label == "high"
+                    and not has_alternative
+                ):
+                    has_approved_explanation = any(
+                        isinstance(item, Decision)
+                        and item.target == artifact.id
+                        and item.decision == "approve"
+                        for item in artifacts.values()
+                    )
+                    if not has_approved_explanation:
+                        report.errors.append(
+                            ValidationIssue(
+                                "missing-high-confidence-alternative",
+                                f"High-confidence inference {artifact.id} needs an alternative or approved rationale",
+                                artifact.id,
+                            )
+                        )
+
+        if (
+            artifact.status in {ArtifactStatus.VALIDATED, ArtifactStatus.ACTIVE}
+            and artifact.responsible_party
+        ):
+            actor = artifact.provenance.created_by
+            if actor.kind != ActorKind.HUMAN:
+                report.errors.append(
+                    ValidationIssue(
+                        "non-human-responsibility",
+                        f"Protected artifact {artifact.id} is not human responsible",
                         artifact.id,
                     )
                 )
@@ -193,10 +300,11 @@ class EplValidator:
                 "assumption",
             }
         if link_type == LinkType.CONSIDERS:
-            return source.type in {"inference", "decision"} and target.type in {
+            return source.type in {
                 "alternative",
+                "inference",
                 "decision",
-            }
+            } and target.type in {"alternative", "inference", "decision"}
         if link_type == LinkType.MATERIALIZES:
             return source.type == "joint_display" and target.type in {
                 "evidence_bundle",

@@ -144,8 +144,29 @@ def test_import_allow_replace_updates_existing_artifact(tmp_path):
     blocked = YamlProjectSerializer(corpus).import_projection(tmp_path)
     assert not blocked.success
 
+    from src.crisp_t.epl import Actor, Decision, ProvenanceRecord
+
+    decision = Decision(
+        id="DEC-YAML-001",
+        title="Approve YAML replacement",
+        summary="Human approved the YAML replacement",
+        responsible_party="researcher-001",
+        provenance=ProvenanceRecord(
+            created_by=Actor(id="researcher-001", kind="human")
+        ),
+        target=evidence.id,
+        target_version=evidence.version,
+        requested_action="replace_yaml",
+        decision="approve",
+        rationale="Reviewed projection replacement",
+        status="active",
+    )
+    corpus.epl.artifacts.append(decision)
+
     replaced = YamlProjectSerializer(corpus).import_projection(
-        tmp_path, allow_replace=True
+        tmp_path,
+        allow_replace=True,
+        human_decision_id=decision.id,
     )
     assert replaced.success
     updated = next(item for item in corpus.epl.artifacts if item.id == evidence.id)

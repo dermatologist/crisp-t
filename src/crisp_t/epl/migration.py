@@ -102,6 +102,41 @@ class LegacyMigrator:
     def _actor(self) -> Actor:
         return Actor(id="migration", kind=ActorKind.TOOL, name="LegacyMigrator")
 
+    def _migration_bundle(
+        self,
+        *,
+        artifact_id: str,
+        title: str,
+        summary: str,
+        references: list[ArtifactReference],
+        inclusion_rationale: str,
+        exclusion_rationale: str,
+        tags: list[str],
+        extraction_method: str,
+        sample_size: int | None = None,
+    ) -> EvidenceBundle:
+        return EvidenceBundle(
+            id=artifact_id,
+            title=title,
+            summary=summary,
+            responsible_party="migration",
+            provenance=ProvenanceRecord(
+                created_by=self._actor(),
+                source_artifacts=references,
+                extraction_method=extraction_method,
+            ),
+            references=references,
+            inclusion_rationale=inclusion_rationale,
+            exclusion_rationale=exclusion_rationale,
+            quality_assessments=[
+                EvidenceQuality(
+                    sample_size=sample_size,
+                    bias_notes=["Legacy migration candidate; quality not yet assessed"],
+                )
+            ],
+            tags=["legacy-migration", "migration-candidate", *tags],
+        )
+
     def _provenance(self, reference: ArtifactReference) -> ProvenanceRecord:
         return ProvenanceRecord(
             created_by=self._actor(),
@@ -123,23 +158,17 @@ class LegacyMigrator:
                 sha256=self._sha256(document.model_dump(mode="json")),
             )
             bundles.append(
-                EvidenceBundle(
-                    id=_stable_id("EV", "corpus", "document", str(document.id)),
+                self._migration_bundle(
+                    artifact_id=_stable_id(
+                        "EV", "corpus", "document", str(document.id)
+                    ),
                     title=f"Document {document.id}",
                     summary="Migrated legacy source candidate; human review required",
-                    responsible_party="migration",
-                    provenance=self._provenance(reference),
                     references=[reference],
                     inclusion_rationale="Copied as a migration candidate; it is not an interpreted finding",
                     exclusion_rationale="Interpretive claims require a separate human or AI-proposed evidence bundle",
-                    quality_assessments=[
-                        EvidenceQuality(
-                            bias_notes=[
-                                "Legacy migration candidate; quality not yet assessed"
-                            ]
-                        )
-                    ],
-                    tags=["legacy-migration", "migration-candidate"],
+                    tags=[],
+                    extraction_method="legacy-document-adapter",
                 )
             )
         return bundles
@@ -160,23 +189,15 @@ class LegacyMigrator:
                 sha256=self._sha256(value),
             )
             bundles.append(
-                EvidenceBundle(
-                    id=_stable_id("EV", "corpus", "metadata", str(key)),
+                self._migration_bundle(
+                    artifact_id=_stable_id("EV", "corpus", "metadata", str(key)),
                     title=f"Metadata {key}",
                     summary="Migrated corpus metadata candidate; human review required",
-                    responsible_party="migration",
-                    provenance=self._provenance(reference),
                     references=[reference],
                     inclusion_rationale="Copied as a migration candidate; it is not an interpreted finding",
                     exclusion_rationale="Interpretive claims require a separate evidence bundle",
-                    quality_assessments=[
-                        EvidenceQuality(
-                            bias_notes=[
-                                "Legacy migration candidate; quality not yet assessed"
-                            ]
-                        )
-                    ],
-                    tags=["legacy-migration", "migration-candidate", "metadata"],
+                    tags=["metadata"],
+                    extraction_method="legacy-metadata-adapter",
                 )
             )
         return bundles
@@ -208,27 +229,15 @@ class LegacyMigrator:
                 ),
             ]
             bundles.append(
-                EvidenceBundle(
-                    id=_stable_id("EV", "corpus", "relationship", identifier),
+                self._migration_bundle(
+                    artifact_id=_stable_id("EV", "corpus", "relationship", identifier),
                     title=f"Legacy relationship {index + 1}",
                     summary=f"Migrated legacy relationship candidate: {relation}",
-                    responsible_party="migration",
-                    provenance=ProvenanceRecord(
-                        created_by=self._actor(),
-                        source_artifacts=references,
-                        extraction_method="legacy-relationship-adapter",
-                    ),
                     references=references,
                     inclusion_rationale="Copied from corpus.metadata.relationships; the source was preserved",
                     exclusion_rationale="The relationship is migration context, not an interpreted finding",
-                    quality_assessments=[
-                        EvidenceQuality(
-                            bias_notes=[
-                                "Legacy migration candidate; quality not yet assessed"
-                            ]
-                        )
-                    ],
-                    tags=["legacy-migration", "migration-candidate", "relationship"],
+                    tags=["relationship"],
+                    extraction_method="legacy-relationship-adapter",
                 )
             )
         return bundles
@@ -251,32 +260,18 @@ class LegacyMigrator:
                     sha256=self._sha256(value),
                 )
                 bundles.append(
-                    EvidenceBundle(
-                        id=_stable_id("EV", "corpus", "dataframe-column", str(column)),
+                    self._migration_bundle(
+                        artifact_id=_stable_id(
+                            "EV", "corpus", "dataframe-column", str(column)
+                        ),
                         title=f"DataFrame column {column}",
                         summary="Migrated legacy DataFrame column candidate; human review required",
-                        responsible_party="migration",
-                        provenance=ProvenanceRecord(
-                            created_by=self._actor(),
-                            source_artifacts=[reference],
-                            extraction_method="legacy-dataframe-column-adapter",
-                        ),
                         references=[reference],
                         inclusion_rationale="Copied as an explicitly selected migration candidate",
                         exclusion_rationale="Column values are source material, not an interpreted finding",
-                        quality_assessments=[
-                            EvidenceQuality(
-                                sample_size=len(self.corpus.df),
-                                bias_notes=[
-                                    "Legacy migration candidate; quality not yet assessed"
-                                ],
-                            )
-                        ],
-                        tags=[
-                            "legacy-migration",
-                            "migration-candidate",
-                            "dataframe-column",
-                        ],
+                        tags=["dataframe-column"],
+                        extraction_method="legacy-dataframe-column-adapter",
+                        sample_size=len(self.corpus.df),
                     )
                 )
 
@@ -294,32 +289,18 @@ class LegacyMigrator:
                     sha256=self._sha256(value),
                 )
                 bundles.append(
-                    EvidenceBundle(
-                        id=_stable_id("EV", "corpus", "dataframe-row", identifier),
+                    self._migration_bundle(
+                        artifact_id=_stable_id(
+                            "EV", "corpus", "dataframe-row", identifier
+                        ),
                         title=f"DataFrame row {row_index}",
                         summary="Migrated selected legacy DataFrame row candidate; human review required",
-                        responsible_party="migration",
-                        provenance=ProvenanceRecord(
-                            created_by=self._actor(),
-                            source_artifacts=[reference],
-                            extraction_method="legacy-dataframe-row-adapter",
-                        ),
                         references=[reference],
                         inclusion_rationale="Copied only because this row was explicitly selected",
                         exclusion_rationale="Row values are source material, not an interpreted finding",
-                        quality_assessments=[
-                            EvidenceQuality(
-                                sample_size=1,
-                                bias_notes=[
-                                    "Legacy migration candidate; quality not yet assessed"
-                                ],
-                            )
-                        ],
-                        tags=[
-                            "legacy-migration",
-                            "migration-candidate",
-                            "dataframe-row",
-                        ],
+                        tags=["dataframe-row"],
+                        extraction_method="legacy-dataframe-row-adapter",
+                        sample_size=1,
                     )
                 )
         return bundles

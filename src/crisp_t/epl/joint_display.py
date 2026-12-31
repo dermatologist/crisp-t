@@ -193,6 +193,77 @@ class JointDisplayService:
                             )
                         )
 
+            elif stream_type == "document_metadata":
+                document = next(
+                    (
+                        item
+                        for item in self.corpus.documents
+                        if str(item.id) == selector.split(".", 1)[0]
+                    ),
+                    None,
+                )
+                field_name = selector.split(".", 1)[1] if "." in selector else ""
+                if (
+                    document is None
+                    or not field_name
+                    or field_name not in document.metadata
+                ):
+                    reason = f"document_metadata:{selector}"
+                    unresolved.append(reason)
+                    streams.append(
+                        JointDisplayStreamResult(
+                            stream_id=stream_id,
+                            label=label,
+                            type=stream_type,
+                            selector=selector,
+                            status="unresolved",
+                            unresolved_reason=reason,
+                        )
+                    )
+                else:
+                    value = document.metadata[field_name]
+                    values[stream_id] = value
+                    streams.append(
+                        JointDisplayStreamResult(
+                            stream_id=stream_id,
+                            label=label,
+                            type=stream_type,
+                            selector=selector,
+                            status="resolved",
+                            value=value,
+                            records=[{"record_id": str(document.id), "value": value}],
+                        )
+                    )
+
+            elif stream_type == "saved_query":
+                saved = self.corpus.metadata.get("saved_queries", {})
+                value = saved.get(selector) if isinstance(saved, dict) else None
+                if value is None:
+                    reason = f"saved_query:{selector}"
+                    unresolved.append(reason)
+                    streams.append(
+                        JointDisplayStreamResult(
+                            stream_id=stream_id,
+                            label=label,
+                            type=stream_type,
+                            selector=selector,
+                            status="unresolved",
+                            unresolved_reason=reason,
+                        )
+                    )
+                else:
+                    values[stream_id] = value
+                    streams.append(
+                        JointDisplayStreamResult(
+                            stream_id=stream_id,
+                            label=label,
+                            type=stream_type,
+                            selector=selector,
+                            status="resolved",
+                            value=value,
+                        )
+                    )
+
             elif stream_type == "corpus_metadata":
                 value = self.corpus.metadata
                 resolved = True
