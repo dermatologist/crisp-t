@@ -56,6 +56,7 @@ Declare the selected methodology and intended analytic product in the report. If
 - Preserve confidence history and unknown evidence quality. Confidence is diagnostic evidence support, not probability or truth.
 - Use `crisp-epl validate`, structured lineage queries, and graph exports to answer why evidence supports an inference.
 - Do not activate or validate a protected inference by command or convenience. Ask for human review and record a `Decision`.
+- Pause before migration apply, YAML replacement, joint-display interpretation, theory-path completion, and graph publication or sharing.
 - A high-confidence claim must retain an alternative or approved rationale for why no credible alternative is present.
 
 - Read a purposeful, varied sample before broad automation.
@@ -161,10 +162,13 @@ Confirm source lineage, document/row identity, timestamps, text fields, numeric 
 
 ### 6. Materialize a joint display
 
-- Declare the research question, evidence streams, selectors, comparison dimensions, output fields, responsible party, and provenance.
+- Declare the research question, unit of analysis, linkage, evidence streams, selectors, comparison dimensions, output fields, responsible party, and provenance.
+- Give each stream a stable ID and human-readable label, plus unit, datatype, join key, aggregation, and description when relevant.
 - Use only document IDs, document metadata fields, corpus metadata paths, DataFrame rows/columns, EPL artifacts, or saved query results.
-- Use missing evidence as visible unresolved status, not silent omission.
-- Label the result as convergence, complementarity, expansion, explanation, development, sampling, contradiction, or unresolved.
+- Preserve per-stream resolved, partial, unresolved, stale, or unsupported status.
+- Use bounded summaries and keyed previews instead of raw flattened arrays.
+- Label the proposed result as convergence, complementarity, expansion, explanation, development, sampling, contradiction, or unresolved.
+- Present the human summary and unresolved items, then ask for correction or confirmation before treating the integration status as human-reviewed.
 
 ### 7. Assess confidence and request human review
 
@@ -172,12 +176,24 @@ Confirm source lineage, document/row identity, timestamps, text fields, numeric 
 - Preserve unknown quality rather than converting it to low quality.
 - Request a human decision for activation or validation; MCP and AI actors cannot approve protected transitions.
 - Record rationale, target version, previous status, and the evidence snapshot in the decision and audit trail.
+- Present accept, reject, and modify choices explicitly. Do not convert a heuristic confidence score into approval.
 
 ### 8. Trace theory and report
 
 - Trace why, evidence, assumptions, contradictions, alternatives, impact, and history.
 - Export GraphML/GEXF/JSON where a graph view is useful.
+- Render an exported graph directly when requested:
+
+```bash
+uv run crisp-epl --inp workspace/corpus graph-export --format graphml --out workspace/visualizations/PATH-001.graphml
+uv run crispviz --inp workspace/visualizations/PATH-001.graphml --out workspace/visualizations --graph --graph-layout kamada_kawai
+```
+
+For direct graph-file input, `--inp` is the JSON, GraphML, or GEXF file, not a corpus directory.
+
+- Review graph nodes, typed relations, excluded items, and interpretation with the human before publication or sharing.
 - Build a theory path only after the inference, alternatives, evidence, confidence, and human decision are traceable.
+- Before completion, confirm every theory-path artifact ID and edge ID, scope, and unresolved limitation.
 - Generate visualizations and reports under the existing workspace conventions.
 - Separate source accounts, computational outputs, evidence, integrated interpretations, alternatives, decisions, confidence, and limitations in the final report.
 

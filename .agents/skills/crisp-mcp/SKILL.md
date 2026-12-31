@@ -56,6 +56,7 @@ Declare the selected methodology and intended analytic product in the report. If
 - Use `generate_joint_display` or an explicitly bounded joint-display specification for cross-modal integration.
 - Preserve unknown quality and contradiction. Confidence scores are diagnostic, not truth or probability.
 - MCP tools may propose and challenge but cannot approve or reject protected transitions. Use `request_decision` to pause for human review through the CLI.
+- Pause for human confirmation before migration apply, YAML replacement, joint-display interpretation, theory-path completion, protected inference activation, or graph publication/sharing.
 - Answer what supports, contradicts, assumes, and approved an inference through lineage queries rather than prose alone.
 
 - Read a purposeful, varied sample before broad automation.
@@ -154,10 +155,12 @@ Use this order for every mixed-data analysis:
 2. **Create evidence:** use source-linked evidence bundles rather than turning computational outputs directly into findings.
 3. **Interpret methodologically:** produce codes, categories, memos, numeric summaries, or models appropriate to the declared methodology.
 4. **Challenge:** search for contradictory evidence and plausible alternatives.
-5. **Create a joint display:** compare the streams through typed, bounded selectors and label convergence, complementarity, expansion, explanation, development, sampling, contradiction, or unresolved status.
-6. **Propose:** create a proposition or inference with support and challenge links.
-7. **Assess and review:** run confidence, validate references and transitions, and request a human decision; MCP cannot approve.
-8. **Trace and report:** answer lineage questions before presenting the interpretation as theory.
+5. **Create a joint display:** compare the streams through typed, bounded selectors. Preserve stream labels, units, datatype, join key, aggregation, per-stream status, unresolved evidence, and proposed integration status: convergence, complementarity, expansion, explanation, development, sampling, contradiction, or unresolved.
+6. **Request joint-display review:** show a compact human summary and keyed previews, then ask for correction or confirmation. Do not convert the proposed status into a human conclusion.
+7. **Propose:** create a proposition or inference with support and challenge links.
+8. **Assess and review:** run confidence, validate references and transitions, and request a human decision; MCP cannot approve.
+9. **Review and export theory:** verify theory-path artifact IDs and edge IDs, alternatives, evidence, confidence, decisions, scope, and limitations.
+10. **Trace and report:** answer lineage questions before presenting the interpretation as theory.
 
 The old computational procedures below remain implementation detail. They must not replace the sense-making loop above.
 
@@ -450,6 +453,23 @@ In the memo:
 
 ### 7. EPL synthesis and theory-building
 
+Before calling EPL proposal or theory tools:
+
+- Separate migration candidates, source records, computational outputs, evidence, interpretations, alternatives, confidence, and decisions.
+- Ask for confirmation before migration apply or YAML replacement.
+- Present the joint-display human summary and unresolved streams before assigning integration status.
+- Use `migrate_legacy` in preview mode first and apply only after explicit scope confirmation.
+- Use `request_decision` to create pending human review. It performs no approval or rejection.
+- Preserve the current artifact version for protected activation or validation requests.
+- Export and visualize GraphML/GEXF/JSON as review aids, not as proof or approval:
+
+```bash
+uv run crisp-epl --inp workspace/corpus graph-export --format graphml --out workspace/visualizations/PATH-001.graphml
+uv run crispviz --inp workspace/visualizations/PATH-001.graphml --out workspace/visualizations --graph --graph-layout kamada_kawai
+```
+
+For direct graph-file input, `--inp` is the exported JSON/GraphML/GEXF file, not a corpus directory.
+
 1. Integrate insights from:
    - Qualitative categories and themes
    - Numeric patterns and contrasts
@@ -458,6 +478,7 @@ In the memo:
    - “In this context, participants who X tend to Y, especially when Z…”
 
 - Connect each claim to supporting evidence, contradiction, assumptions, alternatives, confidence history, and a requested human decision before activation.
+- Ask the human to confirm theory-path artifact IDs and edge IDs, scope, unresolved limitations, and whether the path is ready for review or publication.
 
 3. Explicitly note:
    - Alternative explanations
