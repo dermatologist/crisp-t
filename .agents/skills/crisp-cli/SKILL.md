@@ -87,11 +87,13 @@ Four main CLI entry points are available:
 - **`crispviz`**: Charts, word clouds, graphs, and LDA visualizations.
 - **`crisp-epl`**: Evidence, inference, decision, confidence, lineage, YAML, and graph workflows.
 
-If a command is not found, prefix it with `uv run`. If that fails, use the project environment with `uv run` or `.venv/bin/crisp`. If CRISP-T is not installed, run:
+If a command is not found, prefix it with `uv run`. If that fails, use the project environment with `uv run` or `.venv/bin/crisp`. If CRISP-T is not available locally or in the active environment, install the released package from PyPI according to the repository README:
 
 ```bash
-uv pip install -e ".[ml,xg]"
+pip install crisp-t
 ```
+
+For machine-learning features, use `pip install crisp-t[ml]`. For XGBoost, use `pip install crisp-t[xg]`.
 
 Development only: from a CRISP-T repository checkout, include test and documentation tooling separately:
 
