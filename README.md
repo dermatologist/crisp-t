@@ -17,9 +17,21 @@
 
 > Import the csv file from ./downloads folder using the crisp-cli skill with “review” as the text column. Do a comprehensive analysis, integrating both its numeric and textual features, and show the key patterns, relationships, and insights that emerge.
 
-## 🧠 Looking Ahead: CRISP-T (Version 3)
+## 🧠 Version 3: Human-AI Sense-Making
 
-CRISP-T helps researchers explore mixed data with AI-assisted coding, search, visualization, and triangulation. Version 3 will focus on making the research process more transparent by connecting assumptions, evidence, interpretations, and conclusions, so researchers can better understand not only what was found, but also why it was found. It will also support closer collaboration between researchers and AI, allowing both to contribute ideas, explanations, and insights while keeping the reasoning process visible and traceable. Ongoing work can be found in the [version-3 branch](https://github.com/dermatologist/crisp-t/tree/version-3). **Want to help?** Check out our [Contributing Guide](CONTRIBUTING.md) or [submit an issue](https://github.com/dermatologist/crisp-t/issues) on GitHub!
+CRISP-T 3.1 is a **true human-AI collaboration system**. AI and human researchers work in the same traceable reasoning record: AI may propose evidence, alternatives, interpretations, confidence assessments, joint displays, and theory paths, while humans review assumptions and make protected decisions.
+
+A human-only workflow remains possible through the CLI and Python API, but a human-AI workflow is recommended. It combines researcher judgement with AI-assisted retrieval, coding, comparison, and lineage without presenting AI output as an approved conclusion.
+
+The result is not only a set of findings. It is an inspectable record of assumptions, evidence, interpretations, contradictions, confidence, decisions, and theory.
+
+## 📚 Theoretical Background
+
+CRISP-T is grounded in mixed-methods integration and interpretive qualitative research. It treats text and numeric data as complementary evidence streams, with explicit units, linkage rules, integration status, alternative explanations, and source provenance.
+
+The Epistemic Provenance Layer adds an EPL record to the existing corpus. Computational outputs remain proposals until researchers review them in context. Mixed-method convergence, complementarity, divergence, expansion, explanation, sampling, and unresolved evidence can then be documented rather than implied by a chart or coefficient.
+
+Learn more in [EPL documentation](docs/EPL.md), [MCP documentation](docs/MCP_SERVER.md), and [Mettler et al. (2025)](https://aisel.aisnet.org/cais/vol56/iss1/14/).
 
 ## 👩 Human Workflow
 
@@ -44,10 +56,14 @@ Give us a star ⭐️ if you find this useful!
 
 ### Key Features
 
-- ✅ **No Python knowledge required** - Full CLI support.
-- ✅ **Interpretivist approach** - Designed for sense-making, not just data science.
-- ✅ **GenAI Ready** - Augments LLMs with agentic tools.
-- ✅ **Open Source** - GPL-3.0 License.
+- 🤝 **Human-AI collaboration** - AI proposes; humans review and decide protected transitions.
+- 🧭 **Traceable reasoning** - Evidence, alternatives, confidence, decisions, and lineage stay connected.
+- 🔎 **Mixed-data analysis** - Combine text, structured numeric data, metadata, and source-linked findings.
+- 🧩 **Joint displays** - Compare qualitative and numeric streams with explicit integration status.
+- 🤖 **MCP ready** - AI coding, research, and agent platforms can use the CRISP-T tool server.
+- 🛠️ **Skill-first workflow** - Install the `crisp-cli` skill; no separate agent setup is required for supported platforms.
+- 📖 **Interpretivist approach** - Designed for sense-making, not prediction alone.
+- 🔓 **Open source** - GPL-3.0 License.
 
 ### The CRISP tools may also be useful for:
 
@@ -64,7 +80,15 @@ Give us a star ⭐️ if you find this useful!
 
 ---
 
-## 💻 Installation
+## ⚡ Installation
+
+**Recommended: install the agent skill.** This is all that is required for a skill-assisted human-AI workflow:
+
+```bash
+npx skills add dermatologist/crisp-t@crisp-cli
+```
+
+For direct CLI, Python, or development use, install the package:
 
 ```bash
 pip install crisp-t
@@ -94,7 +118,7 @@ pip install crisp-t[ml,copilot]
 
 ## 🚀 Usage
 
-CRISP-T provides three main CLI tools. **See the [CLI Cheatsheet](docs/cheatsheet.md) for a full list of commands.**
+A normal workflow can begin with the installed skill and a prompt. CRISP-T also provides four CLI entry points for direct use. **See the [CLI Cheatsheet](docs/cheatsheet.md) for a full list of commands.**
 
 ### 1. `crisp` (Analysis)
 
@@ -151,27 +175,35 @@ Browser-based interface powered by GitHub Copilot SDK.
 
 ## 🤖 MCP Server (Agentic AI)
 
-CRISP-T includes a **Model Context Protocol (MCP)** server, allowing AI agents (like Claude Desktop) to interact directly with your data. If you have opened this repository in [VSCODE](https://code.visualstudio.com/docs/copilot/customization/mcp-servers) or [AntiGravity](https://antigravity.google/), you can start the MCP server using the [configuration file](/.vscode/mcp.json) provided. This [configuration file](/.vscode/mcp.json) provides the necessary details for configuring other AI coding platforms, such as [Claude Desktop](https://claude.ai/desktop) to connect to the CRISP-T MCP server as well.
+CRISP-T supports MCP tools for corpus operations, evidence, joint displays, lineage, confidence, and theory-path proposals. MCP agents can analyze and propose, but they cannot approve or reject protected EPL transitions.
+
+Start the server with:
+
+```bash
+crisp-mcp
+```
+
+The repository configuration at [.vscode/mcp.json](.vscode/mcp.json) supports VS Code and compatible MCP clients. Claude Desktop and other clients can use the same stdio server configuration. See [MCP documentation](docs/MCP_SERVER.md).
 
 ---
 
-## 🤖 Skills (Agentic AI)
+## 🧰 Skills (Agentic AI)
 
-CRISP-T provides **[Skills](/.claude/skills/crisp-cli/SKILL.md)** for AI agents to perform qualitative and mixed-data research analysis.
-
-**Install locally** for VS Code, Claude Desktop, Google Antigravity, or other AI platforms:
+Install CRISP-T as a skill for VS Code, Claude Desktop, Google Antigravity, or another compatible AI platform:
 
 ```bash
 npx skills add dermatologist/crisp-t@crisp-cli
 ```
 
-**📖 See [crisp-cli Skill Documentation](/.agents/skills/crisp-cli/SKILL.md) for details.**
+This one command provides the recommended human-AI CRISP-T workflow. MCP support remains available for platforms that prefer direct tool access.
+
+**📖 [CRISP-T CLI skill](/.agents/skills/crisp-cli/SKILL.md) · [CRISP-T MCP skill](/.agents/skills/crisp-mcp/SKILL.md)**
 
 ---
 
 ## 🤖 Web UI using GitHub Copilot SDK (Agentic AI)
 
-See usage #4 above.
+See the `crisp-ui` usage section above.
 
 ---
 
@@ -196,7 +228,14 @@ CRISP-T can be used directly from **Microsoft Teams** and **Slack** via a bot bu
 - [Full Documentation](https://dermatologist.github.io/crisp-t/)
 - [Mettler et al. (2025)](https://aisel.aisnet.org/cais/vol56/iss1/14/) - Methodological Reflection
 
-## 🤝 Contribution & Contact
+## 🤝 Collaborate
+
+CRISP-T is open to contributions in mixed-methods methodology, EPL implementation, MCP workflows, documentation, examples, accessibility, and research validation.
+
+- Review the [Contributing Guide](CONTRIBUTING.md).
+- Open a [GitHub issue](https://github.com/dermatologist/crisp-t/issues) for bugs or feature ideas.
+- Share methods, datasets, examples, and critiques that improve the evidence-to-theory workflow.
+- Contact the maintainers to discuss research or implementation collaboration.
 
 - **License:** GPL-3.0
 - **Author:** [Bell Eapen](https://nuchange.ca) ([UIS](https://www.uis.edu/directory/bell-punneliparambil-eapen))| [Contact](https://nuchange.ca/contact)
