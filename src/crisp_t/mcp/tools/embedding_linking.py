@@ -32,7 +32,7 @@ def get_embedding_linking_tools() -> list[Tool]:
             Parameters:
             - similarity_metric: 'cosine' (default, most common for embeddings) or 'euclidean'
             - top_k: Number of DataFrame rows to link per document (default: 1, try 1-5)
-            - threshold: Minimum similarity score 0-1 (e.g., 0.7 = high similarity; optional, filters low matches)
+            - threshold: Minimum similarity score (cosine: -1 to 1; euclidean: 0 to 1; optional). EXPERIMENTAL: links are unvalidated proposals, not evidence
             - numeric_columns: Specific columns for embedding (default: all numeric)
 
             Workflow: Load corpus with numeric data → embedding_link(threshold=0.7, top_k=1) → get_relationships to inspect → visualize links.
@@ -56,7 +56,7 @@ def get_embedding_linking_tools() -> list[Tool]:
                     },
                     "threshold": {
                         "type": "number",
-                        "description": "Minimum similarity threshold 0-1 (e.g., 0.7 for high; optional, filters low matches)",
+                        "description": "Minimum similarity threshold (cosine: -1 to 1; euclidean: 0 to 1; optional). Links are experimental, unvalidated proposals.",
                     },
                     "numeric_columns": {
                         "type": "string",
@@ -132,7 +132,11 @@ def handle_embedding_linking_tool(
             )
 
             stats = linker.get_link_statistics()
-            response_text = "Embedding-based linking complete\n\n"
+            response_text = "Embedding-based linking complete (EXPERIMENTAL)\n\n"
+            response_text += (
+                "WARNING: links are unvalidated proposals from independently "
+                "projected spaces, not evidence. Prefer ID/time/case linkage.\n\n"
+            )
             response_text += f"Linked documents: {stats['linked_documents']}/{stats['total_documents']}\n"
             response_text += f"Total links: {stats['total_links']}\n"
             response_text += f"Average similarity: {stats['avg_similarity']:.3f}\n"

@@ -254,3 +254,13 @@ Semantic search can be combined with other CRISP-T features:
 1. **Topic Modeling + Semantic Search**: First use topic modeling to assign keywords, then use semantic search to find similar documents based on those topics
 2. **Coding Dictionary + Metadata Export**: Extract coding dictionaries, then export metadata to analyze patterns across documents
 3. **Triangulation**: Use semantic search to group similar qualitative responses, then correlate with quantitative data using relationships
+
+## Embedding-based text/numeric linking is experimental
+
+`EmbeddingLinker` reduces text and numeric embeddings with independently fitted PCA
+transforms and then compares them. Equal dimensions do not make these axes comparable,
+so scores are **not** validated evidence. Links are written to document metadata as
+proposals (`status="proposed"`, `validated=False`, with `method`, `method_version` and
+`validation` metadata) and must not be promoted to EPL support or human-approved
+findings without independent validation. Prefer explicit ID/time/case linkage.
+Cosine thresholds must be within [-1, 1]; euclidean thresholds within [0, 1]; `top_k` must be >= 1.
