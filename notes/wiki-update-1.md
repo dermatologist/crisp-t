@@ -1,12 +1,12 @@
-# Plan: Complete CRISP-T Wiki Update for Version 3.0
+# Plan: Complete CRISP-T Wiki Update for Version 3.1
 
 ## Status
 
-This is an implementation plan only. It does not edit the wiki or repository documentation. It defines how an agent should replace or revise every page in the existing CRISP-T wiki so it reflects version 3.0 and the implemented Epistemic Provenance Layer (EPL).
+This is an implementation plan only. It does not edit the wiki or repository documentation. It defines how an agent should replace or revise every page in the existing CRISP-T wiki so it reflects version 3.1 and the implemented Epistemic Provenance Layer (EPL).
 
 ## Objective
 
-Update the wiki from a v2.0 command and triangulation handbook into a version 3.0 mixed-data sense-making guide where:
+Update the wiki from a v2.0 command and triangulation handbook into a version 3.1 mixed-data sense-making guide where:
 
 - existing CRISP-T analysis remains valid;
 - evidence, assumptions, methods, propositions, inferences, alternatives, decisions, confidence, and theory paths are first-class artifacts;
@@ -15,7 +15,7 @@ Update the wiki from a v2.0 command and triangulation handbook into a version 3.
 - human decisions, provenance, audit history, and lineage are visible and persistent;
 - JSON, YAML, CLI, MCP, graph exports, and Python APIs have clear roles.
 
-The wiki must not imply that version 3.0 has interactive browser lineage, authenticated multi-user collaboration, adaptive AI monitoring, or a graph database. Those features remain explicitly future work.
+The wiki must not imply that version 3.1 has interactive browser lineage, authenticated multi-user collaboration, adaptive AI monitoring, or a graph database. Those features remain explicitly future work.
 
 ## Existing Wiki Inventory
 
@@ -127,14 +127,14 @@ The wiki must distinguish:
 
 ## Proposed Wiki Structure
 
-Retain useful command pages, but reorganize the Home page around the version 3.0 reasoning lifecycle.
+Retain useful command pages, but reorganize the Home page around the version 3.1 reasoning lifecycle.
 
 ### 1. Home
 
 Replace v2.0 overview text with:
 
 - CRISP-T purpose;
-- version 3.0 “data -> existing analysis -> evidence -> inference -> decision -> theory” path;
+- version 3.1 “data -> existing analysis -> evidence -> inference -> decision -> theory” path;
 - existing analytical features retained from v2;
 - new EPL, lineage, confidence, YAML, CLI, MCP, and joint-display capabilities;
 - links to setup, workflow, EPL, CLI/MCP, command reference, examples, and troubleshooting;
@@ -160,11 +160,15 @@ Include a short “v2 user” upgrade section:
 - `Corpus.epl` defaults to an empty state;
 - existing documents, DataFrame, metadata, relationships, and graphs remain;
 - migration is opt-in and copy-producing;
+- migration scope defaults to no documents, metadata, relationships, DataFrame columns, or DataFrame rows;
+- each migration source class requires explicit selection;
 - YAML is not silently loaded.
 
 ### 3. Version 3 Sense-Making Workflow
 
 Create or replace `Steps.md` with a complete EPL workflow:
+
+Before consequential changes, include an explicit human confirmation checkpoint. Proposal, migration preview, confidence assessment, joint-display materialization, graph export, and graph rendering do not replace human review.
 
 1. Establish research question and methodology.
 2. Confirm text, numeric, units, cases, linkage, missingness, and integration purpose.
@@ -229,6 +233,8 @@ Create `Evidence-and-Migration.md` or rewrite `Human-Sense-making-and-triangulat
 - preview and rollback;
 - legacy relationship preservation;
 - no automatic conversion of clusters/topics/models into qualitative inferences;
+- migration defaults migrate nothing; documents, metadata, relationships, DataFrame columns, and DataFrame rows require explicit opt-in;
+- migrated objects remain source candidates with unknown quality until reviewed.
 - redaction of sensitive transformation parameters;
 - stale and unresolved reference checks.
 
@@ -241,9 +247,15 @@ Create `Joint-Displays-and-Mixed-Data-Integration.md`:
 - distinguish the mixed-method design: qualitatively driven, quantitatively driven, concurrent, embedded, or multiphase;
 - classify relation as convergence, complementarity, expansion, explanation, development, sampling, contradiction, or unresolved;
 - joint-display fields and evidence streams;
+- stable stream IDs and human-readable labels;
+- units, datatypes, join keys, aggregation, and source references;
+- resolved, partial, unresolved, stale, and unsupported stream status;
+- row-preserving keyed previews and aggregate summaries instead of unlabeled raw arrays;
+- bounded human-readable summaries and keyed previews instead of raw arrays;
 - safe selector types;
 - missing evidence behavior;
-- meta-inference as a record, not an unchecked prose summary.
+- meta-inference and proposed integration status as records, not unchecked prose summaries;
+- explicit human confirmation before an integration status is presented as human-reviewed.
 
 Update `Cross-Modal-analysis.md` to retain cross-modal commands and add an EPL interpretation step. The old page must not imply that predictive performance alone validates qualitative findings.
 
@@ -302,7 +314,10 @@ Create `Lineage-and-Theory-Paths.md`:
 - rejected/deprecated links stay visible to history but leave default justification paths;
 - why/evidence/assumptions/contradictions/alternatives/impact/path/subgraph/history queries;
 - JSON, GraphML, GEXF exports;
-- no current interactive browser UI;
+- direct `crispviz --graph` rendering of exported JSON, GraphML, or GEXF graph files;
+- GraphML/GEXF/JSON graph-file input uses `--inp <file>`, not a corpus directory;
+- node summaries and typed relation labels in the PNG visualization;
+- no current interactive browser EPL lineage UI;
 - performance targets and cycle behavior.
 
 Update `Visualization-Commands.md` and `Visualization.md` to distinguish `crispviz` analytical graphs from `crisp-epl graph-export` EPL lineage graphs.
@@ -383,6 +398,7 @@ Document actual MCP tools:
 - `trace_lineage`
 - `build_theory_path`
 - `detect_assumption_drift`
+- `migrate_legacy`
 - `assess_confidence`
 - `validate_epl`
 - `request_decision`
@@ -391,8 +407,13 @@ Explicitly document that:
 
 - MCP mutations require explicit actor provenance;
 - MCP proposals are not human approvals;
+- MCP capabilities must be presented through both CRISP-T MCP tools and the shared `.agents/skills/crisp-cli/epistemic-sensemaking.md` sense-making reference; the MCP skill must include that reference and use the same confirmation gates;
 - MCP has no `approve` or `reject` tool;
+- `migrate_legacy` is preview by default and apply requires explicit migration scope confirmation;
+- `request_decision` creates pending human review and performs no approval or rejection;
+- migration preview, joint-display interpretation, theory-path completion, graph publication, and protected transitions require explicit human confirmation;
 - MCP mutations remain in memory until `save_corpus` is called;
+- migration apply and YAML replacement require explicit human scope or conflict confirmation;
 - a human decision is made interactively through `crisp-epl`.
 
 Retain existing MCP tool categories, but separate old analysis tools from EPL tools.
@@ -519,7 +540,17 @@ crisp-epl --inp ./corpus import-legacy
 crisp-epl --inp ./corpus import-legacy --apply --save ./corpus
 ```
 
-State that migration is copy-producing and does not rewrite legacy relationships or metadata.
+State that migration is copy-producing and does not rewrite legacy relationships or metadata. Default scope migrates nothing. Explain explicit source flags and DataFrame scopes:
+
+```bash
+crisp-epl --inp ./corpus import-legacy --include-documents
+crisp-epl --inp ./corpus import-legacy --include-metadata
+crisp-epl --inp ./corpus import-legacy --include-relationships
+crisp-epl --inp ./corpus import-legacy --dataframe columns --dataframe-column tip_pct
+crisp-epl --inp ./corpus import-legacy --dataframe rows --dataframe-row 0
+```
+
+Preview first. Require explicit human confirmation of scope before `--apply`.
 
 ### Graph export
 
@@ -530,6 +561,16 @@ crisp-epl --inp ./corpus graph-export --format json --out ./epl.json
 crisp-epl --inp ./corpus graph-export --format graphml --out ./epl.graphml
 crisp-epl --inp ./corpus graph-export --format gexf --out ./epl.gexf
 ```
+
+Render an exported graph directly:
+
+```bash
+crispviz --inp ./epl.json --out ./visualizations --graph --graph-layout kamada_kawai
+crispviz --inp ./epl.graphml --out ./visualizations --graph --graph-layout kamada_kawai
+crispviz --inp ./epl.gexf --out ./visualizations --graph --graph-layout kamada_kawai
+```
+
+For direct graph-file input, `--inp` is the exported graph file, not a corpus directory. Graph rendering includes node summaries and EPL relation labels. Ask the human to confirm labels, excluded nodes or edges, relation interpretation, and publication/sharing.
 
 ### YAML projection
 
@@ -612,12 +653,17 @@ Before completion, the editing agent must verify:
 ### Content
 
 - Every page mentioning findings explains whether the finding is computational output, evidence, proposition, inference, or human-approved theory.
+- Every consequential EPL workflow shows a human confirmation or decision checkpoint.
 - Every cross-modal example declares linkage unit and aggregation.
 - Every mixed-method example labels integration status.
 - Every MCP page states that MCP has no approval/rejection tools.
+- Every MCP EPL page explains `migrate_legacy` preview, human apply confirmation, and `request_decision` pending-review behavior.
+- Every MCP page distinguishes preview/proposal from apply/activation and describes human confirmation checkpoints.
 - Every confidence example states that it is diagnostic and not calibrated.
 - Every graph page distinguishes `CrispGraph` and `EplGraph`.
+- Every EPL graph export page documents direct JSON/GraphML/GEXF input to `crispviz` and graph publication review.
 - Every migration page states it is opt-in and copy-producing.
+- Every migration page states that default scope migrates no source class and documents, metadata, relationships, and DataFrame objects require explicit opt-in.
 - Every YAML page states that JSON is authoritative.
 
 ### Commands
@@ -649,6 +695,8 @@ Before completion, the editing agent must verify:
 - Run a final Markdown link scan against the wiki clone.
 - Run `uv run pytest` to detect repository or example drift.
 - Run skill validation if wiki changes reference skill workflows.
+- The primary `.agents/skills/crisp-cli/epistemic-sensemaking.md` reference must cover human confirmation checkpoints for both CLI and MCP workflows.
+- Confirm primary skill paths use `.agents/skills/`; mirrored platform paths are linked or shared content and must not require independent copying or manual synchronization.
 - Re-run `crisp-epl --help` after entry-point changes.
 - Check sample `corpus.json` and YAML layouts against actual Pydantic models.
 - Ensure no generated `site/` or repository files are added to the wiki as wiki pages.
@@ -667,18 +715,21 @@ Before completion, the editing agent must verify:
 10. Replace outdated v2 snippets with executable v3 examples.
 11. Run command-help checks and link validation.
 12. Run repository tests and skill validation if relevant.
-13. Review the page set in Git diff form before committing or publishing.
+13. Validate `.agents/skills/crisp-cli/SKILL.md`, `.agents/skills/crisp-cli/epistemic-sensemaking.md`, and `.agents/skills/crisp-mcp/SKILL.md`.
+14. Confirm MCP and CLI skills contain the same proposal-versus-human-decision, migration, joint-display, theory-path, and graph-review rules.
+15. Review the page set in Git diff form before committing or publishing.
 
 ## Definition of Done
 
 The updated wiki is complete when:
 
-- a first-time user can move from import to a traceable inference and human decision;
+- a first-time user can move from import to a traceable inference and human decision with explicit confirmation checkpoints;
 - a v2 user can migrate without losing legacy analysis;
 - every old page is retained, replaced, redirected, or retired explicitly;
 - computational outputs are clearly distinguished from evidence and theory;
 - mixed-data integration is described through joint displays and integration statuses;
 - all EPL CLI and MCP surfaces match the implementation;
-- Graph, JSON, YAML, confidence, monitoring, and migration boundaries are clear;
+- Graph, JSON, YAML, confidence, monitoring, migration, joint-display, direct graph-file visualization, and human confirmation boundaries are clear;
+- CRISP-T CLI and MCP skills include the same proposal-versus-human-decision, migration, joint-display, theory-path, graph-review, and graph-publication confirmation rules;
 - no future feature is presented as implemented;
 - every wiki page links back to the canonical v3 workflow and terminology.
