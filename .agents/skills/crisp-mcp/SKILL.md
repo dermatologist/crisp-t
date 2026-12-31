@@ -11,7 +11,7 @@ Use CRISP-T MCP tools to build inspectable epistemic reasoning across assumption
 
 Read [EPL sense-making reference](../crisp-cli/epistemic-sensemaking.md) before substantive analysis. It defines the primary sense-making loop, integration statuses, joint displays, confidence rules, and lineage checks.
 
-**If CRISP-T is not available locally or in the active environment, install it from PyPI using `pip install crisp-t`. For machine-learning features, use `pip install crisp-t[ml]`; for XGBoost, use `pip install crisp-t[xg]`.**
+**If CRISP-T is not available locally or in the active environment, install it from PyPI with ML support by default: `pip install "crisp-t[ml]"`. If XGBoost is required, use `pip install "crisp-t[ml,xg]"`.**
 
 **If the CRISP-T MCP server is not available, start it with `crisp-mcp` if the executable is installed. If the server still cannot start, use the crisp-cli skill instead. If both workflows are unavailable, inform the user and stop rather than treating the analysis as complete.**
 

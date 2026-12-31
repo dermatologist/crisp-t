@@ -90,10 +90,14 @@ Four main CLI entry points are available:
 If a command is not found, prefix it with `uv run`. If that fails, use the project environment with `uv run` or `.venv/bin/crisp`. If CRISP-T is not available locally or in the active environment, install the released package from PyPI according to the repository README:
 
 ```bash
-pip install crisp-t
+pip install "crisp-t[ml]"
 ```
 
-For machine-learning features, use `pip install crisp-t[ml]`. For XGBoost, use `pip install crisp-t[xg]`.
+`[ml]` is the default installation for CRISP-T analysis workflows. Add XGBoost only when required:
+
+```bash
+pip install "crisp-t[ml,xg]"
+```
 
 Development only: from a CRISP-T repository checkout, include test and documentation tooling separately:
 
