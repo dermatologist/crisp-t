@@ -1,5 +1,9 @@
 # Changelog
 
+## [v2.5.1](https://github.com/dermatologist/crisp-t/tree/v2.5.1) (2026-11-25)
+
+[Full Changelog](https://github.com/dermatologist/crisp-t/compare/v2.5.0...v2.5.1)
+
 ## [v2.5.0](https://github.com/dermatologist/crisp-t/tree/v2.5.0) (2026-11-25)
 
 [Full Changelog](https://github.com/dermatologist/crisp-t/compare/v2.4.0...v2.5.0)
@@ -37,7 +41,6 @@
 **Closed issues:**
 
 - Refactor mcp/server.py by modularizing tools into separate files and organizing prompt templates. [\#79](https://github.com/dermatologist/crisp-t/issues/79)
-- Feature request: Support multiple text columns while importing documents from CSV. [\#77](https://github.com/dermatologist/crisp-t/issues/77)
 
 ## [v2.2.0](https://github.com/dermatologist/crisp-t/tree/v2.2.0) (2026-01-31)
 
