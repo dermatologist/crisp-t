@@ -316,13 +316,13 @@ def test_vizcli_graph_with_metadata(tmp_dir):
         id="doc1",
         name="Document 1",
         text="Test document 1",
-        metadata={"keywords": ["health", "research"]}
+        metadata={"keywords": ["health", "research"]},
     )
     doc2 = Document(
         id="doc2",
         name="Document 2",
         text="Test document 2",
-        metadata={"keywords": ["health", "policy"]}
+        metadata={"keywords": ["health", "policy"]},
     )
 
     corpus = Corpus(
@@ -332,24 +332,64 @@ def test_vizcli_graph_with_metadata(tmp_dir):
         metadata={
             "graph": {
                 "nodes": [
-                    {"id": "doc1", "label": "document", "properties": {"name": "Document 1"}},
-                    {"id": "doc2", "label": "document", "properties": {"name": "Document 2"}},
-                    {"id": "keyword:health", "label": "keyword", "properties": {"name": "health"}},
-                    {"id": "keyword:research", "label": "keyword", "properties": {"name": "research"}},
-                    {"id": "keyword:policy", "label": "keyword", "properties": {"name": "policy"}},
+                    {
+                        "id": "doc1",
+                        "label": "document",
+                        "properties": {"name": "Document 1"},
+                    },
+                    {
+                        "id": "doc2",
+                        "label": "document",
+                        "properties": {"name": "Document 2"},
+                    },
+                    {
+                        "id": "keyword:health",
+                        "label": "keyword",
+                        "properties": {"name": "health"},
+                    },
+                    {
+                        "id": "keyword:research",
+                        "label": "keyword",
+                        "properties": {"name": "research"},
+                    },
+                    {
+                        "id": "keyword:policy",
+                        "label": "keyword",
+                        "properties": {"name": "policy"},
+                    },
                 ],
                 "edges": [
-                    {"source": "doc1", "target": "keyword:health", "label": "HAS_KEYWORD", "properties": {}},
-                    {"source": "doc1", "target": "keyword:research", "label": "HAS_KEYWORD", "properties": {}},
-                    {"source": "doc2", "target": "keyword:health", "label": "HAS_KEYWORD", "properties": {}},
-                    {"source": "doc2", "target": "keyword:policy", "label": "HAS_KEYWORD", "properties": {}},
+                    {
+                        "source": "doc1",
+                        "target": "keyword:health",
+                        "label": "HAS_KEYWORD",
+                        "properties": {},
+                    },
+                    {
+                        "source": "doc1",
+                        "target": "keyword:research",
+                        "label": "HAS_KEYWORD",
+                        "properties": {},
+                    },
+                    {
+                        "source": "doc2",
+                        "target": "keyword:health",
+                        "label": "HAS_KEYWORD",
+                        "properties": {},
+                    },
+                    {
+                        "source": "doc2",
+                        "target": "keyword:policy",
+                        "label": "HAS_KEYWORD",
+                        "properties": {},
+                    },
                 ],
                 "num_nodes": 5,
                 "num_edges": 4,
                 "num_documents": 2,
                 "has_keywords": True,
                 "has_clusters": False,
-                "has_metadata": False
+                "has_metadata": False,
             }
         },
     )
@@ -374,6 +414,45 @@ def test_vizcli_graph_with_metadata(tmp_dir):
     assert (out_dir / "graph.png").exists()
 
 
+def test_vizcli_graph_from_graphml_file(tmp_dir):
+    import networkx as nx
+
+    graph_path = Path(tmp_dir) / "theory.graphml"
+    graph = nx.MultiDiGraph()
+    graph.add_node(
+        "EV-001", type="evidence_bundle", status="proposed", summary="Numeric evidence"
+    )
+    graph.add_node(
+        "INF-001",
+        type="inference",
+        status="under_review",
+        summary="Party size inference",
+    )
+    graph.add_edge(
+        "EV-001", "INF-001", key="LINK-001", relation="SUPPORTS", status="proposed"
+    )
+    nx.write_graphml(graph, graph_path)
+
+    runner = CliRunner()
+    out_dir = Path(tmp_dir) / "out_exported_graph"
+    result = runner.invoke(
+        viz_main,
+        [
+            "--inp",
+            str(graph_path),
+            "--out",
+            str(out_dir),
+            "--graph",
+            "--graph-layout",
+            "kamada_kawai",
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    assert "Exported graph loaded" in result.output
+    assert (out_dir / "graph.png").exists()
+
+
 def test_vizcli_graph_with_layout(tmp_dir):
     """Test graph visualization with different layout option"""
     from src.crisp_t.model.corpus import Corpus
@@ -384,10 +463,7 @@ def test_vizcli_graph_with_layout(tmp_dir):
     corpus_dir.mkdir()
 
     doc1 = Document(
-        id="doc1",
-        name="Doc 1",
-        text="Test",
-        metadata={"keywords": ["test"]}
+        id="doc1", name="Doc 1", text="Test", metadata={"keywords": ["test"]}
     )
 
     corpus = Corpus(
@@ -397,18 +473,31 @@ def test_vizcli_graph_with_layout(tmp_dir):
         metadata={
             "graph": {
                 "nodes": [
-                    {"id": "doc1", "label": "document", "properties": {"name": "Doc 1"}},
-                    {"id": "keyword:test", "label": "keyword", "properties": {"name": "test"}},
+                    {
+                        "id": "doc1",
+                        "label": "document",
+                        "properties": {"name": "Doc 1"},
+                    },
+                    {
+                        "id": "keyword:test",
+                        "label": "keyword",
+                        "properties": {"name": "test"},
+                    },
                 ],
                 "edges": [
-                    {"source": "doc1", "target": "keyword:test", "label": "HAS_KEYWORD", "properties": {}},
+                    {
+                        "source": "doc1",
+                        "target": "keyword:test",
+                        "label": "HAS_KEYWORD",
+                        "properties": {},
+                    },
                 ],
                 "num_nodes": 2,
                 "num_edges": 1,
                 "num_documents": 1,
                 "has_keywords": True,
                 "has_clusters": False,
-                "has_metadata": False
+                "has_metadata": False,
             }
         },
     )

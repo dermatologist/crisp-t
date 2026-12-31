@@ -2,7 +2,7 @@
 
 ## Overview
 
-CRISP-T (**CRoss** **I**ndustry **S**tandard **P**rocess for **T**riangulation) is a framework that integrates textual data (as a list of documents) and numeric data (as Pandas DataFrames) into structured classes that retain metadata from various analytical processes. Further, if the numeric and textual datasets share same id, or if the textual metadata contains keywords that match numeric column names; both datasets are filtered simultaneously, ensuring alignment and facilitating triangulation. 👉 [See Demo](/DEMO.md). This framework enables researchers to analyze qualitative and quantitative data using advanced NLP, machine learning, and statistical techniques. This is under active development; please [report any issues or feature requests on GitHub](https://github.com/dermatologist/crisp-t/issues).
+CRISP-T (**CRoss** **I**ndustry **S**tandard **P**rocess for **T**riangulation) is a framework that integrates textual data (as a list of documents) and numeric data (as Pandas DataFrames) into structured classes that retain metadata from various analytical processes. Further, if the numeric and textual datasets share same id, or if the textual metadata contains keywords that match numeric column names; both datasets are filtered simultaneously, ensuring alignment and facilitating triangulation. 👉 [See Demo](../docs/DEMO.md). This framework enables researchers to analyze qualitative and quantitative data using advanced NLP, machine learning, and statistical techniques. This is under active development; please [report any issues or feature requests on GitHub](https://github.com/dermatologist/crisp-t/issues).
 
 ## Recommended Sequence of Analysis
 
@@ -52,5 +52,19 @@ Validate findings by comparing results across different analytical methods. Use 
 - [ ] Findings triangulated across textual and numerical analyses
 - [ ] Metadata preserved for reproducibility
 - [ ] Results validated with domain expertise
+
+### Epistemic Provenance (Version 3.1)
+
+Use the focused `crisp-epl` command for provenance records around existing analysis:
+
+```bash
+crisp-epl --inp ./corpus list --format json
+crisp-epl --inp ./corpus validate
+crisp-epl --inp ./corpus propose-inference --actor researcher-001 --title "Care pattern" --summary "Pattern summary" --statement "Care predicts satisfaction" --save ./corpus
+crisp-epl --inp ./corpus approve INF-001 --actor researcher-001 --action activate --rationale "Evidence reviewed" --save ./corpus
+crisp-epl --inp ./corpus export-yaml --out ./epl-project
+```
+
+The EPL preserves legacy corpus metadata and relationships. AI actors may propose or challenge evidence but cannot perform protected approval. See [EPL documentation](../docs/EPL.md).
 
 This systematic approach ensures comprehensive analysis while maintaining theoretical rigor and methodological transparency.

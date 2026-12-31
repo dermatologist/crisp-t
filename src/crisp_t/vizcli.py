@@ -1,17 +1,93 @@
+import json
 import logging
 import warnings
 from collections import Counter
 from pathlib import Path
 
 import click
+import networkx as nx
 import pandas as pd
 
 from . import __version__
 from .cluster import Cluster
 from .helpers.initializer import initialize_corpus
+from .model import Corpus
 from .visualize import QRVisualize
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
+
+
+def _load_exported_graph(inp: str) -> dict:
+    path = Path(inp)
+    suffix = path.suffix.lower()
+
+    if suffix == ".json":
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        nx_graph = nx.MultiDiGraph()
+        for node in payload.get("nodes", []):
+            node_id = str(node["id"])
+            node_data = {key: value for key, value in node.items() if key != "id"}
+            nx_graph.add_node(node_id, **node_data)
+        for edge in payload.get("links", []):
+            nx_graph.add_edge(
+                str(edge["source"]),
+                str(edge["target"]),
+                key=edge.get("id"),
+                relation=edge.get("relation"),
+                status=edge.get("status"),
+            )
+    elif suffix == ".graphml":
+        nx_graph = nx.read_graphml(path)
+    elif suffix == ".gexf":
+        nx_graph = nx.read_gexf(path)
+    else:
+        raise click.ClickException(
+            f"Unsupported graph file '{path}'. Use JSON, GraphML, or GEXF."
+        )
+
+    nodes = []
+    for node_id, data in nx_graph.nodes(data=True):
+        artifact_type = str(data.get("type", "metadata"))
+        label = "document" if artifact_type in {"document"} else "metadata"
+        summary = str(data.get("summary") or "")
+        name = f"{node_id}: {summary[:48]}" if summary else str(node_id)
+        nodes.append(
+            {
+                "id": str(node_id),
+                "label": label,
+                "properties": {
+                    "name": str(name),
+                    "artifact_type": artifact_type,
+                    "status": str(data.get("status", "unknown")),
+                    "summary": str(data.get("summary", "")),
+                },
+            }
+        )
+
+    edges = []
+    if nx_graph.is_multigraph():
+        edge_iter = nx_graph.edges(keys=True, data=True)
+    else:
+        edge_iter = (
+            (source, target, str(index), data)
+            for index, (source, target, data) in enumerate(nx_graph.edges(data=True))
+        )
+    for source, target, key, data in edge_iter:
+        edges.append(
+            {
+                "source": str(source),
+                "target": str(target),
+                "relation": data.get("relation") or data.get("type") or str(key),
+            }
+        )
+
+    return {
+        "nodes": nodes,
+        "edges": edges,
+        "num_nodes": len(nodes),
+        "num_edges": len(edges),
+    }
+
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -26,7 +102,9 @@ logger = logging.getLogger(__name__)
     help="Show detailed progress and debugging information.",
 )
 @click.option(
-    "--inp", "-i", help="Load an existing corpus from a folder containing corpus.json."
+    "--inp",
+    "-i",
+    help="Load a corpus folder or, with --graph, a JSON/GraphML/GEXF graph export.",
 )
 @click.option(
     "--out",
@@ -188,7 +266,28 @@ def main(
     corpus = None
 
     click.echo(click.style("\n📂 Loading corpus...", fg="yellow"))
-    corpus = initialize_corpus(inp=inp)
+    if graph and inp:
+        inp_path = Path(inp)
+        if inp_path.is_file() and inp_path.suffix.lower() in {
+            ".json",
+            ".graphml",
+            ".gexf",
+        }:
+            graph_data = _load_exported_graph(inp)
+            corpus = Corpus(
+                id=inp_path.stem,
+                name=f"Graph: {inp_path.stem}",
+                description="EPL or legacy graph export",
+                score=0.0,
+                documents=[],
+                df=pd.DataFrame(),
+                metadata={"graph": graph_data},
+            )
+            click.echo(click.style("✓ Exported graph loaded", fg="green") + f": {inp}")
+        else:
+            corpus = initialize_corpus(inp=inp)
+    else:
+        corpus = initialize_corpus(inp=inp)
 
     if not corpus:
         raise click.ClickException(
@@ -331,7 +430,8 @@ def main(
     # 5) Correlation heatmap
     if corr_heatmap:
         click.echo(click.style("▸ Creating correlation heatmap...", fg="yellow"))
-        if getattr(corpus, "df", None) is None or corpus.df.empty:
+        df0 = getattr(corpus, "df", None)
+        if df0 is None or df0.empty:
             click.echo(
                 click.style(
                     "  ⚠️  No CSV data available for correlation heatmap; skipping.",
@@ -339,7 +439,7 @@ def main(
                 )
             )
         else:
-            df0 = corpus.df.copy()
+            df0 = df0.copy()
             # If user specified columns, attempt to use them; else let visualize auto-select
             cols = (
                 [c.strip() for c in corr_columns.split(",") if c.strip()]
@@ -369,7 +469,9 @@ def main(
         click.echo(click.style("▸ Creating TDABM visualization...", fg="yellow"))
         if "tdabm" not in corpus.metadata:
             click.echo(
-                click.style("  ⚠️  No TDABM data found in corpus metadata.", fg="yellow")
+                click.style(
+                    "  ⚠️  No TDABM data found in corpus metadata.", fg="yellow"
+                )
             )
             click.echo(
                 click.style("  💡 Tip: ", fg="cyan")
@@ -395,7 +497,9 @@ def main(
         click.echo(click.style("▸ Creating graph visualization...", fg="yellow"))
         if "graph" not in corpus.metadata:
             click.echo(
-                click.style("  ⚠️  No graph data found in corpus metadata.", fg="yellow")
+                click.style(
+                    "  ⚠️  No graph data found in corpus metadata.", fg="yellow"
+                )
             )
             click.echo(
                 click.style("  💡 Tip: ", fg="cyan")
