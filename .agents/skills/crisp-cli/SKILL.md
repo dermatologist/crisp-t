@@ -90,7 +90,13 @@ Four main CLI entry points are available:
 If a command is not found, prefix it with `uv run`. If that fails, use the project environment with `uv run` or `.venv/bin/crisp`. If CRISP-T is not installed, run:
 
 ```bash
-uv pip install -e ".[ml,xg,dev]"
+uv pip install -e ".[ml,xg]"
+```
+
+Development only: from a CRISP-T repository checkout, include test and documentation tooling separately:
+
+```bash
+uv sync --group dev
 ```
 
 Before analysis, inspect the active command options:
