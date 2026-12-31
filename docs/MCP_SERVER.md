@@ -669,6 +669,6 @@ pip install crisp-t[ml]
 ## Additional Resources
 
 - [CRISP-T Documentation](https://dermatologist.github.io/crisp-t/)
-- [INSTRUCTION.md](/notes/INSTRUCTION.md) - Detailed function reference
-- [Example Workflow](/examples/mcp_workflow_example.py)
+- [INSTRUCTION.md](https://github.com/dermatologist/crisp-t/blob/develop/notes/INSTRUCTION.md) - Detailed function reference
+- [Example Workflow](https://github.com/dermatologist/crisp-t/blob/develop/examples/mcp_workflow_example.py)
 - [GitHub Repository](https://github.com/dermatologist/crisp-t)

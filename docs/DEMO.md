@@ -187,7 +187,7 @@ crispviz --tdabm --out viz_out/
   <img src="https://github.com/dermatologist/crisp-t/blob/develop/notes/tdabm.jpg" />
 </p>
 
-## [Sense-making by triangulation](INSTRUCTION.md)
+## [Sense-making by triangulation](https://github.com/dermatologist/crisp-t/blob/develop/notes/INSTRUCTION.md)
 
 ## Now let us try out a csv dataset with text and numeric data.
 
