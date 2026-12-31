@@ -334,20 +334,17 @@ def run_numeric_analysis(corpus: Corpus) -> dict:
 def migration_preview(corpus: Corpus) -> None:
     section("5. Preview and apply legacy migration")
 
-    migrator = LegacyMigrator(
-        corpus,
-        include_documents=True,
-        include_metadata=True,
-        include_relationships=True,
-    )
+    migrator = LegacyMigrator(corpus)
     preview = migrator.preview()
     print_json("Migration preview", preview.model_dump(mode="json"))
 
     result = migrator.apply()
     print_json("Migration applied", result.model_dump(mode="json"))
-    print("Legacy metadata and relationships remain unchanged.")
     print(
-        "Migrated objects are source candidates, not interpreted evidence findings; DataFrame rows require explicit opt-in."
+        "Legacy metadata and relationships remain unchanged because no migration scope was selected."
+    )
+    print(
+        "Migration candidates are opt-in; documents, metadata, relationships, and DataFrame objects are not migrated by default."
     )
 
 
