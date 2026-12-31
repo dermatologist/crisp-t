@@ -152,6 +152,26 @@ def get_epl_tools() -> list[Tool]:
             input_schema={"type": "object", "properties": {}},
         ),
         Tool(
+            name="migrate_legacy",
+            description="Preview or apply scoped opt-in migration of legacy corpus sources into EPL candidate bundles",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "apply": {"type": "boolean", "default": False},
+                    "include_documents": {"type": "boolean", "default": True},
+                    "include_metadata": {"type": "boolean", "default": True},
+                    "include_relationships": {"type": "boolean", "default": True},
+                    "dataframe_scope": {
+                        "type": "string",
+                        "enum": ["none", "columns", "rows"],
+                        "default": "none",
+                    },
+                    "dataframe_columns": {"type": "array", "items": {"type": "string"}},
+                    "dataframe_rows": {"type": "array", "items": {"type": "integer"}},
+                },
+            },
+        ),
+        Tool(
             name="request_decision",
             description="Request a human-only protected decision; no approval is performed",
             input_schema={
@@ -206,6 +226,7 @@ def handle_epl_tool_call(name: str, arguments: dict, corpus):  # noqa: C901
         "detect_assumption_drift",
         "assess_confidence",
         "validate_epl",
+        "migrate_legacy",
         "request_decision",
     }
     if name not in epl_names:
@@ -306,6 +327,23 @@ def handle_epl_tool_call(name: str, arguments: dict, corpus):  # noqa: C901
                     "warnings": [issue.message for issue in report.warnings],
                 }
             )
+
+        if name == "migrate_legacy":
+            from ...epl.migration import LegacyMigrator
+
+            migrator = LegacyMigrator(
+                corpus,
+                include_documents=arguments.get("include_documents", True),
+                include_metadata=arguments.get("include_metadata", True),
+                include_relationships=arguments.get("include_relationships", True),
+                dataframe_scope=arguments.get("dataframe_scope", "none"),
+                dataframe_columns=arguments.get("dataframe_columns"),
+                dataframe_rows=arguments.get("dataframe_rows"),
+            )
+            if arguments.get("apply", False):
+                result = migrator.apply()
+                return _response(result.model_dump(mode="json"))
+            return _response(migrator.preview().model_dump(mode="json"))
 
         if name == "request_decision":
             if registry.get(arguments["artifact_id"]) is None:

@@ -216,6 +216,61 @@ def test_migration_preview_is_deterministic_and_apply_preserves_legacy_state():
     assert len(corpus.epl.artifacts) == preview_one.artifact_count
 
 
+def test_migration_preview_excludes_dataframe_by_default():
+    corpus = make_corpus()
+    preview = LegacyMigrator(corpus).preview()
+
+    assert preview.scope["dataframe_scope"] == "none"
+    assert preview.source_counts["dataframe_rows_available"] == 2
+    assert preview.source_counts["dataframe_columns"] == 0
+    assert preview.source_counts["dataframe_rows"] == 0
+    assert any(
+        "DataFrame migration is disabled" in warning for warning in preview.warnings
+    )
+    assert all(
+        "dataframe-column" not in artifact["type"] for artifact in preview.artifacts
+    )
+
+
+def test_migration_can_explicitly_migrate_selected_dataframe_columns_and_rows():
+    corpus = make_corpus()
+
+    columns = LegacyMigrator(
+        corpus, dataframe_scope="columns", dataframe_columns=["satisfaction"]
+    ).preview()
+    assert columns.source_counts["dataframe_columns"] == 1
+    assert any(
+        artifact["references"][0]["kind"] == "dataframe-column"
+        for artifact in columns.artifacts
+    )
+
+    rows = LegacyMigrator(corpus, dataframe_scope="rows", dataframe_rows=[1]).preview()
+    assert rows.source_counts["dataframe_rows"] == 1
+    assert any(
+        artifact["references"][0]["kind"] == "dataframe-row"
+        for artifact in rows.artifacts
+    )
+
+
+def test_migration_can_disable_document_metadata_and_relationship_adapters():
+    corpus = make_corpus()
+    corpus.metadata["relationships"] = [
+        {"first": "text:care", "second": "num:satisfaction", "relation": "correlates"}
+    ]
+
+    preview = LegacyMigrator(
+        corpus,
+        include_documents=False,
+        include_metadata=False,
+        include_relationships=False,
+    ).preview()
+
+    assert preview.source_counts["documents"] == 0
+    assert preview.source_counts["metadata"] == 0
+    assert preview.source_counts["relationships"] == 0
+    assert preview.artifact_count == 0
+
+
 def test_migration_apply_rolls_back_on_validation_failure():
     corpus = make_corpus()
     migrator = LegacyMigrator(corpus)

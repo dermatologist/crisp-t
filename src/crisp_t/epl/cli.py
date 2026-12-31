@@ -95,11 +95,40 @@ def init_cmd(ctx, save: str):
 
 @cli.command("import-legacy")
 @click.option("--apply", is_flag=True)
+@click.option("--include-documents/--exclude-documents", default=True)
+@click.option("--include-metadata/--exclude-metadata", default=True)
+@click.option("--include-relationships/--exclude-relationships", default=True)
+@click.option(
+    "--dataframe",
+    "dataframe_scope",
+    type=click.Choice(["none", "columns", "rows"]),
+    default="none",
+)
+@click.option("--dataframe-column", "dataframe_columns", multiple=True)
+@click.option("--dataframe-row", "dataframe_rows", multiple=True, type=int)
 @click.option("--save", type=click.Path())
 @click.pass_context
-def import_legacy(ctx, apply, save):
+def import_legacy(
+    ctx,
+    apply,
+    include_documents,
+    include_metadata,
+    include_relationships,
+    dataframe_scope,
+    dataframe_columns,
+    dataframe_rows,
+    save,
+):
     corpus = _load_corpus(ctx.obj["inp"])
-    migrator = LegacyMigrator(corpus)
+    migrator = LegacyMigrator(
+        corpus,
+        include_documents=include_documents,
+        include_metadata=include_metadata,
+        include_relationships=include_relationships,
+        dataframe_scope=dataframe_scope,
+        dataframe_columns=list(dataframe_columns) or None,
+        dataframe_rows=list(dataframe_rows) or None,
+    )
     if apply:
         try:
             result = migrator.apply()

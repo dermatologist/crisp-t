@@ -341,6 +341,9 @@ def migration_preview(corpus: Corpus) -> None:
     result = migrator.apply()
     print_json("Migration applied", result.model_dump(mode="json"))
     print("Legacy metadata and relationships remain unchanged.")
+    print(
+        "Migrated objects are source candidates, not interpreted evidence findings; DataFrame rows require explicit opt-in."
+    )
 
 
 def build_epl(

@@ -7,8 +7,20 @@ CRISP-T 3.1 records how evidence, assumptions, interpretations, decisions, and t
 - `corpus.json` remains the canonical saved corpus representation.
 - `Corpus.epl` is a typed Pydantic state loaded automatically for legacy corpora.
 - Legacy corpora without EPL data create an empty state.
-- Migration is opt-in and copy-producing. It creates evidence bundles but does not interpret clusters or numeric results as inferences.
+- Migration is opt-in and copy-producing. It creates source-linked migration-candidate evidence bundles but does not interpret documents, metadata, relationships, topics, clusters, sentiment, or numeric results as findings.
+- Legacy documents, metadata keys, and valid relationships are migrated by default. DataFrame rows and columns are not migrated unless `dataframe_scope="columns"` or `dataframe_scope="rows"` is selected explicitly.
+- DataFrame row migration requires explicit `dataframe_rows` indexes. Column migration optionally accepts `dataframe_columns`; without that list, all available columns are selected.
+- Migrated candidates carry unknown quality assessments and `legacy-migration`/`migration-candidate` tags. Human or AI-proposed evidence bundles are required for interpretive claims.
+- Preview reports source counts separately from artifact counts, including available DataFrame rows that remain unmigrated.
 - YAML is an editable projection, never a silently loaded second authority.
+
+CLI example:
+
+```bash
+crisp-epl --inp workspace/corpus import-legacy
+crisp-epl --inp workspace/corpus import-legacy --apply --dataframe columns --dataframe-column tip_pct
+crisp-epl --inp workspace/corpus import-legacy --apply --dataframe rows --dataframe-row 8
+```
 
 ## Evidence to Theory Workflow
 

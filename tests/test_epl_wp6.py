@@ -5,7 +5,7 @@ from click.testing import CliRunner
 
 from src.crisp_t.epl.cli import cli
 from src.crisp_t.mcp.tools.epl_tools import get_epl_tools, handle_epl_tool_call
-from src.crisp_t.model import Corpus
+from src.crisp_t.model import Corpus, Document
 
 
 def make_corpus():
@@ -130,6 +130,46 @@ def test_mcp_tools_do_not_expose_approval_operations():
     assert "validate_epl" in names
     assert "approve" not in names
     assert "reject" not in names
+
+
+def test_mcp_migrate_legacy_supports_preview_and_explicit_apply():
+    corpus = Corpus(
+        id="wp6-migration",
+        name="WP6 migration",
+        documents=[Document(id="doc-1", text="Source text")],
+        df=pd.DataFrame({"satisfaction": [1, 2]}),
+        metadata={"relationships": []},
+    )
+
+    preview = handle_epl_tool_call(
+        "migrate_legacy",
+        {
+            "include_documents": True,
+            "include_metadata": False,
+            "include_relationships": False,
+            "dataframe_scope": "none",
+        },
+        corpus,
+    )
+    assert "migration-candidate" in preview[0].text
+
+    result = handle_epl_tool_call(
+        "migrate_legacy",
+        {
+            "apply": True,
+            "include_documents": True,
+            "include_metadata": False,
+            "include_relationships": False,
+            "dataframe_scope": "rows",
+            "dataframe_rows": [1],
+        },
+        corpus,
+    )
+    assert "artifact_count" in result[0].text
+    assert any(
+        artifact.tags == ["legacy-migration", "migration-candidate", "dataframe-row"]
+        for artifact in corpus.epl.artifacts
+    )
 
 
 def test_mcp_propose_inference_records_ai_actor_and_warnings():

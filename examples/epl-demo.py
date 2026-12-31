@@ -154,7 +154,10 @@ def migration_demo(corpus: Corpus) -> None:
     section("2. Preview and apply legacy migration")
     print("Legacy migration is opt-in and copy-producing.")
     print(
-        "It creates evidence bundles but does not interpret topics, clusters, or numeric results as inferences."
+        "It creates source candidates for documents, metadata, and relationships, but it does not interpret topics, clusters, or numeric results as findings."
+    )
+    print(
+        "DataFrame rows and columns remain unmigrated unless an explicit DataFrame scope is selected."
     )
 
     migrator = LegacyMigrator(corpus)
