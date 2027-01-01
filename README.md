@@ -13,9 +13,11 @@
 
 > ✨ **TL;DR** CRISP-T is a method and a toolkit for mixed-data (text + numeric) [vibe analytics](https://sloanreview.mit.edu/article/vibe-analytics-vibe-codings-new-cousin-unlocks-insights/).
 
-💡 **Quick Start**: `npx skills add dermatologist/crisp-t@crisp-cli`, [Download this or a dataset of your choice](https://www.kaggle.com/datasets/schmoyote/coffee-reviews-dataset?select=simplified_coffee.csv), and try a prompt like 👇 in your vibe analytics platform such as [Claude Desktop](https://claude.ai/) or [Google Antigravity](https://antigravity.google/).
+💡 **Quick Start**: `npx skills add dermatologist/crisp-t@crisp-cli`, [Download this or a dataset of your choice](https://www.kaggle.com/datasets/schmoyote/coffee-reviews-dataset?select=simplified_coffee.csv), and try a prompt like 👇 in your vibe analytics platform such as [Claude Desktop](https://claude.ai/) or [Google Antigravity](https://antigravity.google/). 
 
 > Import the csv file from ./downloads folder using the crisp-cli skill with “review” as the text column. Do a comprehensive analysis, integrating both its numeric and textual features, and show the key patterns, relationships, and insights that emerge.
+
+💡 Tip: If you are unsure about skill installation, paste this URL: `https://raw.githubusercontent.com/dermatologist/crisp-t/refs/heads/develop/.agents/skills/crisp-cli/SKILL.md` into your chat window before submitting the prompt as in the example above.
 
 ## 🧠 Version 3: Human-AI Sense-Making
 
