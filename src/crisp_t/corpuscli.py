@@ -215,7 +215,7 @@ def _parse_relationship(value: str) -> tuple[str, str, str]:
 @click.option(
     "--embedding-link",
     default=None,
-    help="Link documents to dataframe rows by embedding similarity. Format: 'metric:top_k:threshold' where metric is 'cosine' or 'euclidean', top_k is number of links per document, threshold is min similarity (0-1). Example: 'cosine:1:0.7'.",
+    help="Link documents to dataframe rows by embedding similarity. Format: 'metric:top_k:threshold' where metric is 'cosine' or 'euclidean', top_k is number of links per document, threshold is min similarity (cosine: -1 to 1; euclidean: 0 to 1). EXPERIMENTAL: links are unvalidated proposals, not evidence. Example: 'cosine:1:0.7'.",
 )
 @click.option(
     "--embedding-stats",
@@ -974,7 +974,7 @@ def main(
 
             click.echo(f"   • Metric: {click.style(metric, fg='cyan')}")
             click.echo(f"   • Top-k: {click.style(str(top_k), fg='cyan')}")
-            if threshold:
+            if threshold is not None:
                 click.echo(
                     f"   • Threshold: {click.style(f'{threshold:.2f}', fg='cyan')}"
                 )

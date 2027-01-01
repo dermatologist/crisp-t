@@ -28,6 +28,15 @@ from .model import Corpus
 
 logger = logging.getLogger(__name__)
 
+LINK_METHOD = "independent_pca_embedding_similarity"
+LINK_METHOD_VERSION = "0.1-experimental"
+SUPPORTED_METRICS = ("cosine", "euclidean")
+EXPERIMENTAL_WARNING = (
+    "Embedding links join text and numeric data through independently fitted "
+    "projections. The axes of these spaces are not shared, so similarity scores "
+    "are NOT validated evidence. Prefer explicit ID/time/case linkage."
+)
+
 CHROMADB_AVAILABLE = False
 try:
     import chromadb  # noqa: F401
@@ -44,6 +53,11 @@ class EmbeddingLinker:
     This class provides fuzzy semantic alignment when explicit IDs or timestamps
     are missing, complementing existing ID-based, keyword-based, and time-based
     linking methods in CRISP-T.
+
+    EXPERIMENTAL: text and numeric embeddings are reduced with independently
+    fitted PCA transforms, so their axes are not comparable. Links are stored
+    only as unvalidated proposals (status="proposed", validated=False) and must
+    not be treated as evidence or promoted without human review/validation.
 
     Methods:
     - Text embeddings: Uses sentence transformers or ChromaDB's default embeddings
@@ -68,6 +82,11 @@ class EmbeddingLinker:
             similarity_metric: 'cosine' or 'euclidean'
             use_simple_embeddings: Use simple TF-IDF based embeddings (no downloads)
         """
+        if similarity_metric not in SUPPORTED_METRICS:
+            raise ValueError(
+                f"Unknown similarity metric: {similarity_metric}. "
+                f"Supported: {', '.join(SUPPORTED_METRICS)}"
+            )
         self.corpus = corpus
         self.text_embedding_model = text_embedding_model
         self.similarity_metric = similarity_metric
@@ -202,6 +221,8 @@ class EmbeddingLinker:
         text_emb = self._get_text_embeddings()
         numeric_emb = self._get_numeric_embeddings(columns=numeric_columns)
 
+        logger.warning(EXPERIMENTAL_WARNING)
+
         # Check for NaNs in embeddings
         if np.isnan(text_emb).any():
             raise ValueError(
@@ -247,6 +268,25 @@ class EmbeddingLinker:
 
         return similarity
 
+    def _validate_link_params(self, threshold: float | None, top_k: int) -> None:
+        if isinstance(top_k, bool) or not isinstance(top_k, (int, np.integer)):
+            raise ValueError("top_k must be an integer >= 1")
+        if top_k < 1:
+            raise ValueError("top_k must be an integer >= 1")
+        if threshold is not None:
+            if isinstance(threshold, bool) or not isinstance(
+                threshold, (int, float, np.number)
+            ):
+                raise ValueError("threshold must be a number or None")
+            if np.isnan(threshold):
+                raise ValueError("threshold must not be NaN")
+            lower = -1.0 if self.similarity_metric == "cosine" else 0.0
+            if not lower <= threshold <= 1.0:
+                raise ValueError(
+                    f"threshold must be within [{lower}, 1.0] for "
+                    f"{self.similarity_metric} similarity"
+                )
+
     def link_by_embedding_similarity(
         self,
         numeric_columns: list[str] | None = None,
@@ -258,18 +298,26 @@ class EmbeddingLinker:
 
         Args:
             numeric_columns: Columns to use for numeric embeddings
-            threshold: Minimum similarity threshold (0-1). If None, no filtering.
-            top_k: Number of top similar rows to link per document
+            threshold: Minimum similarity score. If None, no filtering. Bounds
+                depend on the metric: cosine in [-1, 1]; euclidean in (0, 1].
+            top_k: Number of top similar rows to link per document (>= 1)
 
         Returns:
-            Updated corpus with embedding links in document metadata
+            Updated corpus with embedding links in document metadata. Links are
+            unvalidated proposals, not evidence.
         """
+        self._validate_link_params(threshold, top_k)
+        if not self.corpus.documents:
+            raise ValueError("Corpus has no documents to link")
+        logger.warning(EXPERIMENTAL_WARNING)
         logger.info("Computing embedding-based links...")
 
         # Compute similarity matrix
         similarity_matrix = self.compute_similarity_matrix(
             numeric_columns=numeric_columns
         )
+
+        top_k = min(top_k, similarity_matrix.shape[1])
 
         # For each document, find top-k most similar rows
         for i, doc in enumerate(self.corpus.documents):
@@ -298,6 +346,19 @@ class EmbeddingLinker:
                             "similarity_score": float(sim_score),
                             "link_type": "embedding",
                             "similarity_metric": self.similarity_metric,
+                            "status": "proposed",
+                            "validated": False,
+                            "method": LINK_METHOD,
+                            "method_version": LINK_METHOD_VERSION,
+                            "validation": {
+                                "shared_space": False,
+                                "held_out_validation": None,
+                                "threshold": threshold,
+                                "top_k": top_k,
+                                "text_embedding_model": self.text_embedding_model,
+                                "use_simple_embeddings": self.use_simple_embeddings,
+                                "note": EXPERIMENTAL_WARNING,
+                            },
                         }
                     )
 

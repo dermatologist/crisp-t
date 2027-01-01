@@ -428,3 +428,12 @@ fig = linker.visualize_embedding_space(output_path="viz.png", method="tsne")
 # 6. Save results
 read_data.write_corpus_to_json("output_folder", corpus=corpus)
 ```
+
+## Limitations (experimental)
+
+Text and numeric embeddings are projected by independently fitted PCA models, so there is
+no shared semantic space. Generated links are unvalidated proposals (`status="proposed"`,
+`validated=False`, `method`/`method_version`/`validation` metadata). Use explicit
+ID/time/case linkage as the baseline; a paired, held-out-validated multimodal projection
+would be required before treating these links as evidence. Cosine thresholds range over
+[-1, 1], euclidean over [0, 1].

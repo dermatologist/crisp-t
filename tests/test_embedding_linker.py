@@ -159,7 +159,11 @@ def test_link_by_embedding_similarity():
                 assert "similarity_score" in link
                 assert "link_type" in link
                 assert link["link_type"] == "embedding"
-                assert 0.0 <= link["similarity_score"] <= 1.0
+                assert -1.0 <= link["similarity_score"] <= 1.0
+                assert link["status"] == "proposed"
+                assert link["validated"] is False
+                assert link["method"] and link["method_version"]
+                assert link["validation"]["shared_space"] is False
 
 
 @pytest.mark.skipif(not CHROMADB_AVAILABLE, reason="ChromaDB not installed")
@@ -258,3 +262,65 @@ def test_embedding_linker_without_chromadb():
     
     with pytest.raises(ImportError, match="ChromaDB is required"):
         linker._get_text_embeddings()
+
+
+# --- Parameter validation (no ChromaDB needed) ---
+
+
+def test_rejects_unknown_metric():
+    with pytest.raises(ValueError, match="Unknown similarity metric"):
+        EmbeddingLinker(make_embedding_corpus(), similarity_metric="manhattan")
+
+
+@pytest.mark.parametrize("top_k", [0, -1, 1.5, True, "2"])
+def test_rejects_invalid_top_k(top_k):
+    linker = EmbeddingLinker(make_embedding_corpus(), use_simple_embeddings=True)
+    with pytest.raises(ValueError, match="top_k"):
+        linker.link_by_embedding_similarity(top_k=top_k)
+
+
+@pytest.mark.parametrize("threshold", [1.5, -1.5, float("nan"), "0.5"])
+def test_rejects_invalid_cosine_threshold(threshold):
+    linker = EmbeddingLinker(make_embedding_corpus(), use_simple_embeddings=True)
+    with pytest.raises(ValueError, match="threshold"):
+        linker.link_by_embedding_similarity(threshold=threshold)
+
+
+def test_euclidean_threshold_cannot_be_negative():
+    linker = EmbeddingLinker(
+        make_embedding_corpus(), similarity_metric="euclidean", use_simple_embeddings=True
+    )
+    with pytest.raises(ValueError, match="threshold"):
+        linker.link_by_embedding_similarity(threshold=-0.5)
+
+
+def test_negative_cosine_threshold_is_accepted_by_validation():
+    linker = EmbeddingLinker(make_embedding_corpus(), use_simple_embeddings=True)
+    linker._validate_link_params(-0.5, 1)
+
+
+def test_rejects_empty_documents():
+    corpus = Corpus(id="e", name="e", documents=[], df=pd.DataFrame({"a": [1.0]}))
+    linker = EmbeddingLinker(corpus, use_simple_embeddings=True)
+    with pytest.raises(ValueError, match="no documents"):
+        linker.link_by_embedding_similarity()
+
+
+def test_links_are_unvalidated_proposals_with_mocked_similarity(monkeypatch):
+    """Negative scores are kept and top_k is clamped; links are never validated."""
+    corpus = make_embedding_corpus()
+    linker = EmbeddingLinker(corpus, use_simple_embeddings=True)
+    sim = np.array([[-0.9, -0.2, -0.5]] * 3)
+    monkeypatch.setattr(linker, "compute_similarity_matrix", lambda **kw: sim)
+    linker._numeric_indices = [0, 1, 2]
+
+    out = linker.link_by_embedding_similarity(threshold=-0.6, top_k=10)
+
+    for doc in out.documents:
+        links = doc.metadata["embedding_links"]
+        assert [l["df_index"] for l in links] == [1, 2]
+        for link in links:
+            assert link["similarity_score"] < 0
+            assert link["status"] == "proposed"
+            assert link["validated"] is False
+            assert link["validation"]["held_out_validation"] is None
