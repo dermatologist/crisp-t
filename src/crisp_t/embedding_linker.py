@@ -117,8 +117,33 @@ class EmbeddingLinker:
                     "No embeddings found. Ensure documents are added to collection."
                 )
 
-            self._text_embeddings = np.array(results["embeddings"])
-            self._text_ids = results["ids"]
+            embeddings = np.array(results["embeddings"])
+            returned_ids = [str(i) for i in results["ids"]]
+            doc_ids = [str(d.id) for d in self.corpus.documents]
+
+            if len(set(doc_ids)) != len(doc_ids):
+                dupes = sorted({i for i in doc_ids if doc_ids.count(i) > 1})
+                raise ValueError(
+                    f"Duplicate document IDs in corpus: {dupes[:10]}. "
+                    "Document IDs must be unique to link text to numeric rows."
+                )
+            if len(set(returned_ids)) != len(returned_ids):
+                raise ValueError(
+                    "Embedding store returned duplicate IDs; cannot map embeddings "
+                    "to documents."
+                )
+            missing = [i for i in doc_ids if i not in set(returned_ids)]
+            if missing:
+                raise ValueError(
+                    f"No embedding found for document IDs: {missing[:10]}. "
+                    "Ensure every document has a non-empty, unique ID."
+                )
+
+            # Reorder embeddings to match corpus.documents order by ID, never
+            # trusting the order in which the store returned them.
+            position = {i: n for n, i in enumerate(returned_ids)}
+            self._text_embeddings = embeddings[[position[i] for i in doc_ids]]
+            self._text_ids = doc_ids
 
             logger.info(
                 f"Generated text embeddings: shape {self._text_embeddings.shape}"
@@ -271,10 +296,15 @@ class EmbeddingLinker:
             numeric_columns=numeric_columns
         )
 
+        # Text embeddings are ordered by corpus.documents (mapped via document
+        # ID); numeric embeddings are ordered by DataFrame index labels.
+        row_of_doc = {doc_id: n for n, doc_id in enumerate(self._text_ids)}
+
         # For each document, find top-k most similar rows
         for i, doc in enumerate(self.corpus.documents):
-            if i >= similarity_matrix.shape[0]:
-                logger.warning(f"Document index {i} out of range for similarity matrix")
+            i = row_of_doc.get(str(doc.id))
+            if i is None or i >= similarity_matrix.shape[0]:
+                logger.warning(f"Document {doc.id} not found in similarity matrix")
                 continue
 
             similarities = similarity_matrix[i]
@@ -292,9 +322,11 @@ class EmbeddingLinker:
 
                 if threshold is None or sim_score >= threshold:
                     df_index = self._numeric_indices[idx]
+                    if isinstance(df_index, (int, np.integer)):
+                        df_index = int(df_index)
                     links.append(
                         {
-                            "df_index": int(df_index),
+                            "df_index": df_index,
                             "similarity_score": float(sim_score),
                             "link_type": "embedding",
                             "similarity_metric": self.similarity_metric,
